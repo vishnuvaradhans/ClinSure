@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # ClinSure
 
 **Get the right next step, safely.** ClinSure is a hackathon demonstration of symptom screening and referral guidance. People can enter answers by typing or reviewed voice input, optionally submit a supported skin-lesion image for quality checks, and view a predefined next-step message with reasons.
@@ -102,3 +103,6 @@ The follow-up tracker is a demonstration workflow. A “reviewed” or “referr
 - [Judge FAQ](docs/JUDGE_FAQ.md)
 - [UI localization handoff](docs/UI_LOCALIZATION_REPORT.md)
 - [Project context](PROJECT_CONTEXT.md)
+=======
+# ClinSure
+>>>>>>> 1766f72db44fa837eaa5634a384a28c6f4139b98
