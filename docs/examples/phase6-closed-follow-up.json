@@ -1,0 +1,17 @@
+{
+  "case_id": "baae9ad3-2462-4243-8e99-2aa6739e6209",
+  "created_at": "2026-09-21T15:10:31.984351Z",
+  "referral_level": "PRIORITY_REVIEW",
+  "human_review_required": false,
+  "status": "completed",
+  "is_seeded": false,
+  "data_label": "DEMO / FICTIONAL DATA",
+  "scenario": "Submitted demo screening",
+  "follow_up": {
+    "follow_up_status": "CLOSED",
+    "note": "Fictional demo closed; original priority referral is retained. No real care occurred.",
+    "revision": 2,
+    "case_id": "baae9ad3-2462-4243-8e99-2aa6739e6209",
+    "updated_at": "2026-09-21T15:11:27.204494Z"
+  }
+}

@@ -1,0 +1,783 @@
+CLINSURE: UNDERSTAND YOUR PROJECT AND PREPARE FOR THE JUDGES
+=========================================================
+Plain-language explanation, market comparison, pitch and question bank
+Prepared: 24 September 2026
+
+READ THIS FIRST
+--------------
+You built a working hackathon prototype for screening and referral support.
+You did NOT build an AI doctor, a clinically validated triage service, or a
+skin-cancer diagnosis system.
+
+Your strongest story is how the workflow handles unreliable inputs and makes
+its decisions understandable. Do not claim superior medical accuracy, lower
+costs, better outcomes or worldwide uniqueness: these have not been measured.
+
+If you have only 15 minutes, read sections 1, 3, 6, 8 and 12, then rehearse the
+questions marked TOUGH. The market sources appear at the end.
+
+CONTENTS
+1. Your project in one sentence
+2. Problem and intended users
+3. A complete fictional example
+4. Everything implemented
+5. Architecture and technology
+6. Exactly how referrals work
+7. Models, voice and data
+8. Existing market products and differentiation
+9. Advantages and weaknesses
+10. Business and production roadmap
+11. What the tests prove
+12. Presentation scripts and demo
+13. Judge question bank: 60 questions with answers
+14. Claims to avoid
+15. Glossary and sources
+
+
+1. YOUR PROJECT IN ONE SENTENCE
+==============================
+“ClinSure collects structured symptoms, optionally checks an image and an AI
+signal, and uses fixed backend rules to produce an explainable referral category,
+with human-review flags, a local audit trail and demo follow-up.”
+
+Simpler version:
+“We built a cautious screening workflow that explains why a case needs review
+and does not let AI reduce urgency already identified from symptoms.”
+
+Central idea: AI provides signals. Rules make the referral. People provide care.
+
+The software says which PROTOTYPE category its rules selected. It cannot establish
+what disease someone has or whether that person is medically safe.
+
+“Human review required” currently means a screen label and explanation. It does
+not mean a doctor has been notified or is waiting to review the case.
+
+
+2. PROBLEM AND INTENDED USERS
+============================
+Problem hypothesis:
+A screening workflow can receive incomplete symptoms, poor photos, unreliable
+AI output or incorrectly transcribed speech. It should explain what it received,
+what it cannot trust, and what happens next.
+
+ClinSure explores this with low-resource environments and accessible input in
+mind. You have not yet established demand through field research, measured
+workload savings, or demonstrated better patient outcomes.
+
+Potential future users:
+- A community health worker assisting with structured intake.
+- A clinic worker preparing a case for professional review.
+- A person using speech, with assistance reviewing the extracted answers.
+
+These are proposed users, not existing customers or partners. The current safe
+audience is judges/developers using fictional cases.
+
+Voice can reduce typing effort. It does not automatically solve literacy or
+language barriers: users must review the transcript and structured fields.
+Most of the interface and all referral messages remain English.
+
+The scope is narrow. There are eleven symptom flags, duration and age context.
+It is not a comprehensive symptom checker. The image model's dermoscopic
+skin-lesion domain is different from general wound complaints. That mismatch
+is a limitation, not something the prototype has clinically solved.
+
+
+3. A COMPLETE FICTIONAL EXAMPLE
+==============================
+Imagine a fictional user reporting swelling and redness for three days.
+
+Typed route:
+1. Enter a fictional case ID, age range and duration.
+2. Explicitly answer every symptom question.
+3. Submit without an image if desired.
+4. Swelling and redness Yes, with every other flag No, selects Clinical Review
+   under the current engineering rules.
+5. Display a fixed message, reasons and case ID.
+6. Save a minimal decision summary and audit locally.
+7. Later mark a DEMO follow-up Reviewed without changing the original decision.
+
+Voice route:
+1. Explicitly record and submit short speech.
+2. Local Whisper proposes a transcript.
+3. Correct the transcript.
+4. A small rule-based extractor proposes structured fields.
+5. Unmentioned symptoms remain Unknown, NOT No.
+6. Review and explicitly confirm the answers.
+7. Submit through the same backend screening engine.
+
+Important: if voice supplies only swelling/redness and the other answers remain
+Unknown, Human Review is selected for incompleteness. Voice has not changed the
+medical rules; its structured inputs are different. Identical confirmed inputs
+use identical rules.
+
+Image route:
+- A dark, blurry or undersized image returns a retake status. No AI call and no
+  final referral occur for that submission. Remove it to screen symptoms alone.
+- A quality-approved image can reach the configured model.
+- A high score still cannot prove the photo belongs to the supported domain.
+- Uploaded images currently require human review because domain is unverified.
+- If bleeding is Yes, Priority Review cannot be downgraded by the image output.
+
+These describe SOFTWARE behavior, not instructions for treating a real person.
+
+
+4. EVERYTHING IMPLEMENTED
+========================
+Phase 1: React interface, FastAPI server, shared contracts and health checks.
+Phase 2: Validated questionnaire, baseline rules, fixed messages and reasons.
+Phase 3: Optional bounded JPEG/PNG upload, preview and technical quality gate.
+Phase 4: Pinned pretrained image model, local/hosted/explicit mock adapters.
+Phase 5: Uncertainty, unsupported-comparison handling and non-downgrade referral.
+Phase 6: SQLite cases, immutable decision audit, filters and mock follow-up.
+Phase 7: Recording, local STT, transcript edits, extraction, confirmation and TTS.
+Phase 8: Responsive light/dark UI, real progress states, failures, playback,
+         microphone levels, demo preparation, reset safeguards and documentation.
+
+Later user-requested addition:
+Tamil and Tanglish speech options and a limited Tamil/Romanized Tamil vocabulary.
+This extends input, not the whole UI or referral language.
+
+NOT implemented:
+Actual doctor dispatch, clinician accounts, live phone/IVR calls, hospital/EHR
+integration, prescriptions, clinical validation, production authentication,
+database encryption, compliance certification or a fully offline phone app.
+
+
+5. ARCHITECTURE AND TECHNOLOGY
+=============================
+Frontend: React + Vite + JavaScript.
+The screens, controls, recording, results and tracker. React displays backend
+decisions; it does not select a medical outcome.
+
+Backend: Python + FastAPI + Pydantic.
+APIs, input validation, quality/model orchestration, rules and persistence.
+
+OpenCV/NumPy/Pillow: bounded image decoding and quality measurements.
+Torch/Transformers: run pretrained image and speech checkpoints.
+SQLite: local prototype database.
+AudioWorklet: browser audio capture.
+SpeechSynthesis: explicit read-aloud of the existing message.
+
+Actual order:
+Typed answers --------------------------------> backend validation
+Voice -> STT -> edit -> extract -> confirm ----> backend validation
+  -> optional image quality
+     -> rejected: retake, skip AI and final referral
+     -> accepted: configured image inference
+  -> questionnaire baseline
+  -> uncertainty and compatibility checks
+  -> deterministic final referral
+  -> minimal audit/persistence
+  -> screen, optional exact-message TTS, separate follow-up
+
+Files worth knowing:
+backend/app/services/screening.py             Orchestration
+backend/app/services/triage_engine.py         Questionnaire baseline
+backend/app/services/referral_engine.py       Final referral
+backend/app/services/image_quality.py         Image gate
+backend/app/services/image_model.py           Adapters and failures
+backend/app/services/uncertainty_engine.py    Reliability checks
+backend/app/services/contradiction_detector.py Comparison limits
+backend/app/services/symptom_extractor.py      Transcript-to-fields
+backend/app/services/voice_sessions.py        Confirmation verification
+backend/app/services/case_store.py            Storage/follow-up
+frontend/src/pages/Questionnaire.jsx          Main workflow
+
+
+6. EXACTLY HOW REFERRALS WORK
+============================
+The current baseline evaluates these rules in order:
+1. Bleeding or numbness Yes -> Priority Review.
+2. Missing symptom answers or age context -> Human Review.
+3. Worsening pain, spreading redness, worsening overall, OR at least two of
+   swelling/redness/fever/discharge -> Clinical Review.
+4. Another positive symptom or duration at least seven days -> Routine Review.
+5. Otherwise -> Self Care category, with a limitation message.
+
+These are unvalidated hackathon constants, not a clinician-approved protocol.
+Age is context/completeness information; it does not change risk thresholds.
+Any bleeding triggers the priority rule; severity is not inferred.
+
+Final safety checks can add caution/human review but cannot lower baseline
+urgency. The human-review flag can accompany Priority; it does not replace it.
+Retake is a separate terminal status, not a completed referral category.
+
+Self Care only means no listed rule was triggered. It is not medical clearance.
+Routine/Clinical/Priority describe the prototype's review category.
+Human Review indicates incomplete or unsupported information.
+
+Uncertainty:
+Top model score below 0.80 or top-two gap below 0.20 adds uncertainty. These are
+engineering choices, not calibrated clinical cutoffs. Output validity and image
+domain are also checked. A 0.90 score is NOT a 90% disease probability.
+
+IMPORTANT LIMITATION:
+Every image currently retains domain uncertainty. The model demonstrates signal
+generation and safe handling of unsupported evidence, but its incremental
+clinical value over questionnaire-only screening is unproven.
+
+ANOTHER IMPORTANT LIMITATION:
+Bad image quality returns before questionnaire triage. The user can remove the
+image to submit symptoms alone. Before deployment, clinicians must review this
+interaction so unusable photos do not delay urgent symptom handling. Do not
+claim the prototype has solved every safety problem.
+
+
+7. MODELS, VOICE AND DATA
+========================
+Image checkpoint:
+gianlab/swin-tiny-patch4-window7-224-finetuned-skin-cancer
+Revision: 3b408dc64c66e7a39c86b87d2283146821a8be28
+Its model card describes HAM10000 skin-lesion fine-tuning. Dermoscopic images
+come from specialized skin imaging; casual smartphone wound photos are different.
+You integrated this model, not trained it from scratch. See source S6.
+
+Speech checkpoint:
+openai/whisper-tiny
+Revision: 169d4a4341b33bc18d8881c4b69c2e104e1cc0af
+It proposes text, not referrals. The following extractor is constrained lexical
+rules, not an LLM doctor. See source S7.
+
+Tamil chooses a Tamil hint. Tanglish uses automatic detection for mixed speech.
+Output may be Tamil or English script; Romanized output is not guaranteed.
+Users can correct the transcript into Tamil or Tanglish before extraction.
+
+Example:
+“எனக்கு வீக்கம் இருக்கு. காய்ச்சல் இல்லை. மூன்று நாட்கள்.”
+“Enakku veekkam irukku. Kaichal illa. Moonu naal.”
+Result: swelling Yes, fever No, duration three, other fields Unknown.
+
+It is a limited vocabulary. Dialects, accents, noisy speech and arbitrary Tamil
+sentences are not validated. Referral messages/read-aloud stay English.
+
+Recording is bounded to 30 seconds. STT uses a bounded local worker; only one
+STT inference runs per backend process. Images are bounded JPEG/PNG up to 5 MiB,
+with additional pixel/dimension checks.
+
+Raw audio/images/transcripts are not intentionally persisted. Derived findings,
+model signals and follow-up notes can still be sensitive if real data is entered.
+Local inference avoids external model upload. Hosted image mode sends accepted
+normalized images to the configured provider. Some browser voices use a network.
+
+Mock means visibly fake engineering data. It supports repeatable testing, not
+medical performance claims. A failed real provider is never silently replaced
+by a mock.
+
+
+8. DOES THIS ALREADY EXIST IN THE MARKET?
+=======================================
+YES. Symptom assessment, photo-assisted skin assessment and telemedicine already
+exist. Do not say “nobody has built this.” The examples below are not an exhaustive
+survey. Public pages do not establish all internal competitor safeguards.
+An unmentioned feature is UNKNOWN, not proof that the competitor lacks it.
+
+ADA — symptom assessment
+Official documentation describes symptom/health inputs and reports of possible
+causes. [S1]
+Overlap: structured assessment and next-step information.
+ClinSure emphasis: a narrow inspectable workflow with an optional image branch,
+confirmed voice fields and local demo audit. No superiority is established.
+
+AYSA BY VISUALDX — photo-assisted skin information
+VisualDx describes AI image search for skin-condition information and a workflow
+combining a photo with questions. [S2, S3]
+This is a close conceptual comparison. “Photo plus symptoms” is not your invention.
+ClinSure emphasizes explicit gates, non-downgrade rules and an auditable workflow;
+that does NOT prove Aysa lacks safeguards or that those ideas are unique.
+
+SKINVISION — skin-cancer risk assessment
+Its official announcement describes smartphone photo-based risk assessment and
+EU MDR Class IIa certification. [S4]
+ClinSure does not claim validated skin-cancer risk prediction and uses a research
+checkpoint inside a workflow demonstration. SkinVision's stated regulatory
+maturity is an important difference in its favor, not a credential ClinSure has.
+
+ESANJEEVANI — Indian telemedicine service
+Government material describes doctor-to-doctor and patient-to-doctor
+teleconsultations. [S5]
+It delivers real consultation; ClinSure does not. A future validated intake
+workflow might complement such a service, but no partnership/integration exists.
+
+YOUR ANSWER: “WHAT IS DIFFERENT?”
+“Similar products exist. We demonstrate a specific engineering workflow: check
+image quality before inference, preserve symptom-based urgency, expose uncertainty,
+require confirmation of voice answers and retain a decision audit. We implemented
+that locally with limited Tamil/Tanglish input. Our contribution is integration
+and testable behavior, not a new diagnostic model or proven clinical superiority.”
+
+YOUR ANSWER: “WHY SHOULD WE CHOOSE YOURS?”
+“For a real patient today, we cannot claim our unvalidated prototype should replace
+established clinical services. For this hackathon, it demonstrates cautious
+automation and inspectable decisions. We next need to validate the workflow's
+usefulness for a specific care setting.”
+
+Potential future differentiation:
+Validated local workflows, measured regional-language usability, real care
+integration and evidence of outcomes. These are hypotheses, not a current moat.
+Other vendors could implement similar engineering patterns.
+
+
+9. ADVANTAGES AND WEAKNESSES
+==========================
+Implemented properties:
+- Questionnaire-only use without image AI.
+- Rejected images never reach the model.
+- Model output cannot lower questionnaire urgency.
+- Visible reasons and actual processing stages.
+- Mandatory voice review; Unknown is distinct from No.
+- Cached local image/STT inference without external provider calls.
+- No intentional raw-media/transcript persistence.
+- Follow-up separate from original decision.
+- Replaceable model adapters and responsive light/dark screens.
+
+These are properties of this implementation, not proven advantages over every
+competitor. Better accuracy, faster care and lower costs need measurement.
+
+Intended but unmeasured benefits:
+Less typing, consistent intake, easier review, regional input access and reduced
+raw-data retention. Say “intended benefit,” not “we proved this improves outcomes.”
+
+Weaknesses:
+No clinical validation; model/questionnaire domain mismatch; all image cases
+retain uncertainty; no real human-care destination; over-referral may burden
+clinicians; limited extraction can frustrate users; typed input requires answers
+while voice permits Unknown; no production auth/encryption; no field speech study.
+
+Acknowledge a weakness, explain current behavior, and identify the evidence
+needed. Do not pretend conservative behavior automatically makes it clinically safe.
+
+
+10. BUSINESS AND PRODUCTION ROADMAP
+==================================
+This section is proposed, not implemented commercial activity.
+
+Possible customer: clinics/community-health organizations needing assisted
+intake and auditable review. First interview actual users and discover whether
+intake, language or follow-up is the problem they most need solved.
+
+Possible model: organization subscription or implementation/support contract.
+No price, revenue, customers or partner commitments have been established.
+Local inference still costs hardware, power and operations. Clinical oversight,
+security, validation and integrations add costs. Review model/data licensing
+before commercial use; do not assume pretrained means unrestricted commercial use.
+
+Responsible next steps:
+1. Define a narrow intended use and population with clinicians.
+2. Review questionnaire rules and the image-retake interaction.
+3. Determine whether this image checkpoint fits the intended use at all.
+4. Evaluate on appropriate consented, representative held-out data.
+5. Measure dangerous misses, over-referral and subgroup/workflow effects.
+6. Test regional speech, devices, noise and correction effort.
+7. Add auth, authorization, encryption, retention and independent security review.
+8. Connect an actual care destination and evaluate its capacity.
+9. Obtain qualified regulatory/legal advice for the intended jurisdiction/use.
+10. Run supervised studies before considering independent patient use.
+
+No regulatory approval is claimed. This is not legal advice or a prediction of
+a particular regulatory classification.
+
+
+11. WHAT THE TESTS PROVE
+=======================
+Latest completed run after Tamil/Tanglish addition:
+255 backend tests passed; 59 frontend service tests passed; production build passed.
+Earlier Phase 8 dependency checks passed and eight protected safety-file hashes
+matched their baseline. Two existing TestClient deprecation warnings remained.
+
+Tests cover validation, precedence, no AI after rejected quality, non-downgrade,
+provider failure, confirmation, stale tokens, persistence, follow-up and extraction.
+Browser checks covered typed input, bad-image gate, real local synthetic-image
+inference, audit/follow-up, read-aloud state and responsive layouts.
+Real local STT was exercised with synthetic speech. Tamil/Tanglish tests cover
+text and API hint routing; worker routing uses mocked output, not real Tamil audio.
+
+Tests do NOT establish clinical accuracy, skin-tone fairness, real-world speech
+reliability, better outcomes, regulatory approval, scalability or production security.
+“255 tests passed” is not “255 patients correctly diagnosed” or “100% accuracy.”
+
+
+12. PRESENTATION SCRIPTS AND DEMO
+===============================
+30-SECOND PITCH
+“ClinSure is a screening and referral prototype for situations where symptoms,
+photos or speech may be unreliable. Users type symptoms or confirm answers
+extracted from voice. Images are quality-checked before AI runs. Fixed backend
+rules select the referral, and AI cannot lower symptom-based urgency. We show
+reasons and uncertainty, with a local audit and demo follow-up. We have tested
+the software workflow; clinical validation remains future work.”
+
+TWO-MINUTE EXPLANATION
+“Our question is what a screening tool should do when its information or AI is
+unreliable. A confident-looking answer is not enough: it should expose missing
+information and make the next step understandable.
+
+ClinSure starts with structured symptoms. Voice, including Tamil/Tanglish options,
+produces a transcript and candidate answers that the user must review and confirm.
+Both routes use the same backend rules.
+
+An optional photo goes through technical quality checks before image inference.
+A rejected image cannot reach the model. An approved image can produce a signal,
+but the score is not a disease probability and we cannot verify medical domain.
+
+The final referral is deterministic. An image output cannot reduce a priority
+signal from the questionnaire. Reasons and processing steps are recorded, while
+follow-up stays separate so it cannot rewrite the decision.
+
+Related products already exist. Our contribution is an inspectable integration
+of these safeguards and accessible input. We have 255 backend and 59 frontend
+tests passing, not clinical accuracy evidence. The next step is clinician-led
+validation of a specific intended use.”
+
+4-MINUTE-30-SECOND DEMO
+0:00–0:25 Dashboard and safety idea.
+0:25–1:05 Fictional typed pain-only case: Routine Review, image stages skipped.
+1:05–1:30 Bad-image case: retake, AI skipped, no final referral.
+1:30–2:00 Real local synthetic-image case: signal plus unverified-domain review.
+2:00–2:25 Clearly labeled MOCK uncertain case.
+2:25–2:50 Priority case with image: priority retained.
+2:50–3:50 Voice: correct transcript, extract, review, confirm, show result.
+3:50–4:30 Audit and mock follow-up; explain validation still required.
+
+Rehearse first. If speech fails, show the failure and use typed input or clearly
+labeled precomputed synthetic data. Never pretend a saved case was generated live.
+Runnable details are in docs/DEMO_GUIDE.md.
+
+
+13. JUDGE QUESTION BANK
+======================
+PROJECT AND VALUE
+
+Q1. What exactly is ClinSure?
+A. A local prototype for structured screening, explainable referral categories,
+   uncertainty handling, confirmed voice input and demo follow-up.
+
+Q2. What problem does it solve?
+A. It explores how a screening workflow handles incomplete/unreliable inputs
+   while preserving understandable decisions. Its real-world benefit is unmeasured.
+
+Q3. Who will use it?
+A. Proposed users are assisted-intake workers and clinics. They are not current
+   customers. Today's demonstration uses fictional cases.
+
+Q4. Is it an AI doctor?
+A. No. It does not diagnose or prescribe, and no result establishes medical safety.
+
+Q5. Why low-resource settings?
+A. Questionnaire-only use, cached local inference and voice could help. We have
+   not proven suitability or affordability in field deployments.
+
+Q6. Do you have customers or field trials?
+A. None established in this project. We must not invent adoption or user research.
+
+Q7. How would you measure usefulness?
+A. Clinician-reviewed referral agreement, dangerous misses, over-referral,
+   completion time, correction effort and workflow burden against a useful baseline.
+
+COMPETITION
+
+Q8. TOUGH: Doesn't this already exist?
+A. Related products do exist. We are not inventing symptom checking or photo
+   assessment. We implemented a particular inspectable safety workflow.
+
+Q9. Which product is closest?
+A. Aysa is conceptually close because its published workflow uses photos and
+   questions. Ada, SkinVision and eSanjeevani overlap in different ways. See section 8.
+
+Q10. TOUGH: What is unique?
+A. We can show our combination of gating, non-downgrade, confirmation and audit.
+   We have not established worldwide uniqueness or patent novelty.
+
+Q11. TOUGH: Why are you better than Ada or SkinVision?
+A. We have no comparative clinical evidence. We can demonstrate our implementation,
+   not claim to outperform products with different scope and maturity.
+
+Q12. What advantages can you prove today?
+A. Specific tested software constraints: no inference after rejection, no urgency
+   downgrade, required voice confirmation and unchanged decisions after follow-up.
+
+Q13. Why not use a telemedicine service?
+A. Real care should use appropriate clinical services. Our possible future role
+   is assisted intake, not replacing consultation or claiming an existing integration.
+
+Q14. Why not use ChatGPT?
+A. This application constrains fields, messages and decisions, and records a
+   workflow audit. It does not depend on open-ended generated medical advice.
+   That is a design choice, not proof of clinical superiority.
+
+Q15. Can competitors copy it?
+A. Yes. A defensible product would need validated workflows, user fit and care
+   integrations. These engineering patterns alone are not a proven business moat.
+
+Q16. Is this research novelty or integration?
+A. Primarily engineering integration around existing pretrained models.
+
+AI AND MEDICAL LIMITS
+
+Q17. Which models did you train?
+A. None from scratch. We integrated pinned Swin Tiny and Whisper tiny checkpoints.
+   Extraction and referrals are rules, not a newly trained medical model.
+
+Q18. Where is your training dataset?
+A. We collected none. The image model card describes HAM10000 fine-tuning. Our
+   synthetic/software fixtures are not a clinical evaluation dataset.
+
+Q19. TOUGH: What is your accuracy?
+A. Clinical accuracy has not been measured. Regression tests verify code behavior,
+   not sensitivity, specificity or disease prediction accuracy.
+
+Q20. Does 0.9 mean a 90% chance of disease?
+A. No. It is an uncalibrated classifier score, not a validated patient probability.
+
+Q21. Why this model?
+A. It was an available checkpoint for a replaceable local pipeline demonstration.
+   We have not established that it fits the eventual clinical intended use.
+
+Q22. TOUGH: Your symptoms look like wounds, but the model is skin lesions?
+A. Correct. The domains are not clinically aligned. We expose uncertainty and
+   must narrow the intended use or validate a suitable model/questionnaire pair.
+
+Q23. TOUGH: Why AI if every image requires human review?
+A. It exercises real signal generation and unsupported-evidence handling. We
+   have not demonstrated incremental clinical benefit from the model.
+
+Q24. Could you remove the image model?
+A. Yes. Questionnaire-only screening works. Whether a model adds useful validated
+   value is a question for evaluation, not something our demo proves.
+
+Q25. Where do uncertainty thresholds come from?
+A. Engineering choices. Deployment thresholds need representative data and
+   clinician-defined costs of different errors.
+
+Q26. Do you detect symptom/photo contradictions?
+A. No validated clinical mapping exists here. Unsupported comparison is reported
+   as unavailable, not evidence that a medical contradiction was detected.
+
+Q27. Does deterministic mean correct?
+A. No. Repeatable rules can still be medically wrong. Validation is separate.
+
+Q28. Who approved the referral rules?
+A. No clinician approval is established. They are documented hackathon rules.
+
+Q29. What if AI disagrees with priority symptoms?
+A. It cannot lower that questionnaire urgency. A human-review flag can accompany
+   the Priority result without replacing it.
+
+Q30. TOUGH: Does referring more people automatically make you safe?
+A. No. Over-referral consumes capacity and may delay care. Both misses and
+   unnecessary referrals must be measured in the actual workflow.
+
+Q31. What does Self Care mean?
+A. No listed prototype rule fired. The message says it does not rule out a
+   serious problem. It is not a medical clearance.
+
+Q32. TOUGH: Bad image plus urgent symptoms—what happens?
+A. The current gate returns retake before triage. The user can remove the photo
+   and submit symptoms. This interaction needs clinician-led review before use;
+   it is not a complete emergency-handling pathway.
+
+Q33. Is performance validated across skin tones and ages?
+A. No. Subgroup studies are absent. Age currently does not adjust urgency rules.
+
+Q34. Does a clear image mean it is medically suitable?
+A. No. Technical quality and supported medical domain are different. Even a
+   checkerboard can pass sharpness/brightness checks.
+
+VOICE AND ACCESSIBILITY
+
+Q35. How does voice become a referral?
+A. Audio -> candidate text -> edits -> candidate fields -> explicit review and
+   confirmation -> shared screening rules.
+
+Q36. Why require confirmation?
+A. Recognition/extraction can be wrong. Confirmation blocks unreviewed voice
+   candidates, but does not guarantee every user catches every error.
+
+Q37. Why so many Unknown answers?
+A. We do not infer No from silence. A narrow extractor intentionally leaves
+   unsupported information for correction or human review.
+
+Q38. Is Tamil fully supported?
+A. There are speech options and a limited Tamil/Tanglish vocabulary. The full
+   UI/referrals are not translated, and regional speech accuracy is unvalidated.
+
+Q39. Is Tanglish a separate model?
+A. No. The same Whisper checkpoint uses automatic detection. Output can be
+   Tamil or English script rather than guaranteed Romanized text.
+
+Q40. Can it understand arbitrary Tamil conversation?
+A. No. Supported short phrases work in text tests; unfamiliar or ambiguous
+   wording can remain Unknown. Users must review the fields.
+
+Q41. Does read-aloud generate new advice?
+A. No. It reads the exact existing English message on an explicit click.
+
+Q42. What is TRANSCRIPT_UNCLEAR?
+A. A speech-input failure, including near-silent audio. Use playback/signal
+   feedback, retry or choose typed input. It is not a medical result.
+
+Q43. What about users who cannot read the confirmation screen?
+A. We have not established independent usability for them. An assisted workflow
+   may be necessary. Voice input alone does not prove accessibility.
+
+ENGINEERING AND PRIVACY
+
+Q44. What if backend/model/storage fails?
+A. Backend failure shows an error, not a fabricated referral. Model failure is
+   a safety input and cannot lower urgency. Storage failure is shown separately
+   while preserving an already computed result; the app does not claim it saved.
+
+Q45. Is it offline?
+A. Cached local inference can work without internet with the backend running.
+   It is not a fully offline phone app. Installation and some providers need network.
+
+Q46. What do you store?
+A. Minimal derived decision/audit data, voice-attempt metadata and separate
+   follow-up state/notes. No intentional raw audio/image/transcript persistence.
+   Derived records can still be sensitive when real data is entered.
+
+Q47. Is the audit tamper-proof?
+A. No. SQLite triggers protect normal application operations, not against a
+   database administrator. This is not cryptographic tamper evidence.
+
+Q48. Does Reviewed mean a doctor saw the patient?
+A. No. It is a mock status. No clinician notification, appointment or external
+   referral is sent. Follow-up never changes the original decision.
+
+Q49. Is it secure/compliant?
+A. Not production-ready. Inputs are bounded and validated, but there is no
+   production auth, encrypted database or compliance certification. Use fictional
+   data locally. CORS is not authentication; tests are not a penetration test.
+
+Q50. Can it scale to thousands of users?
+A. Not established. SQLite, temporary in-process sessions and bounded STT workers
+   are prototype choices. Production needs capacity design and load testing.
+
+Q51. What is the latency and cost per patient?
+A. No representative benchmark or total-cost study exists. Hardware, model
+   startup, hosting, clinical review and support matter. Do not invent numbers.
+
+Q52. What do 255 tests demonstrate?
+A. Backend regressions pass, alongside 59 frontend service tests and the build.
+   They verify specifications, not clinical outcomes or disease accuracy.
+
+Q53. Did you test real patients or real Tamil speech?
+A. Not in the documented validation. Real workers used synthetic fixtures;
+   Tamil additions have text/API-routing tests, not field accuracy evidence.
+
+Q54. Why trust mock demonstrations?
+A. Mocks are explicitly labeled and separated from real worker checks. They
+   exercise predictable edge cases, not medical performance.
+
+BUSINESS AND OWNERSHIP
+
+Q55. What is the business model?
+A. A possible organization-based intake software/support offering. Pricing,
+   willingness to pay and product-market fit remain unvalidated.
+
+Q56. What is the next most important task?
+A. Define a narrow intended use with clinicians and establish whether the
+   questionnaire and image model fit it. More features do not solve that gap.
+
+Q57. What regulatory approval is required?
+A. It depends on intended use and jurisdiction. We have no approval and need
+   qualified advice before deployment. A hackathon label is not an exemption.
+
+Q58. Did AI coding tools help build this?
+A. Yes—be transparent about coding assistance. Explain the architecture and
+   demonstrate verification. Do not claim clinical expertise or that every line
+   was hand-written. Our contribution is the integrated workflow around models.
+
+Q59. Why should this win?
+A. It demonstrates a working end-to-end workflow with inspectable constraints
+   and honest limitations. Judge the engineering execution, not an unsupported
+   promise of diagnostic superiority.
+
+Q60. What if you do not know an answer?
+A. Say: “We have not measured or implemented that yet. Here is what the current
+   code does, and here is the evidence/change needed.” Never invent accuracy,
+   customers, approvals, partners, costs or competitor weaknesses.
+
+
+14. CLAIMS TO AVOID
+==================
+NOT “We diagnose cancer.”
+USE “We integrate a research image signal into a referral workflow prototype.”
+
+NOT “95% accurate / tests prove patient safety.”
+USE “Clinical accuracy is unmeasured; tests verify software behavior.”
+
+NOT “We are first / others blindly trust AI.”
+USE “Related products exist; we demonstrate our own safeguards.”
+
+NOT “Works offline on every phone.”
+USE “Cached local inference works with the backend running.”
+
+NOT “Tamil solves rural accessibility.”
+USE “Limited Tamil/Tanglish input is implemented; usability needs field testing.”
+
+NOT “Human review means a doctor has been contacted.”
+USE “The screen flags the need; real care connection is future work.”
+
+NOT “No raw data stored means anonymous and compliant.”
+USE “We minimize persistence; derived records remain potentially sensitive.”
+
+NOT “Immutable means impossible to tamper with.”
+USE “Application-level immutability, not administrator-proof storage.”
+
+
+15. GLOSSARY AND SOURCES
+=======================
+Screening: initial assessment of whether further evaluation may be needed.
+Referral: directing toward professional review; this prototype labels rather
+          than dispatches an actual referral.
+Triage: prioritizing attention; current rules are engineering examples.
+Deterministic: same relevant inputs produce the same rule outcome.
+Inference: running a trained model on a new input.
+Calibration: relationship between numerical estimates and observed outcomes.
+Domain shift: input differs from the setting/data used to train a model.
+Dermoscopic: specialized skin-examination imaging.
+STT/TTS: speech-to-text / text-to-speech.
+Tanglish: Romanized Tamil and/or mixed Tamil-English speech.
+API: defined interface for services to exchange data.
+Audit: record of what processing and decision occurred.
+False negative: a concerning case missed by an assessment.
+False positive: a case flagged when the target condition/need is absent.
+Sensitivity/specificity: performance measures needing appropriate labeled data,
+                        not unit-test counts.
+
+Official market sources, checked 24 September 2026:
+
+S1. Ada — How do I start a symptom assessment?
+https://ada.com/help/how-do-i-start-a-symptom-assessment/
+
+S2. VisualDx — Consumer Health / Aysa
+https://www.visualdx.com/solutions/consumer-health/
+
+S3. VisualDx — historical Aysa photo-and-questions product announcement
+https://www.visualdx.com/blog/visualdx-launches-aysa-for-consumers-to-check-skin-conditions-using-ai/
+
+S4. SkinVision — official EU MDR Class IIa certification announcement
+https://www.skinvision.com/press-release/skinvision-earns-europes-top-medical-certification-for-ai-powered-skin-cancer-detection
+Company-published status, not an independent regulatory audit by us.
+
+S5. Government of India / PIB — eSanjeevani consultation description
+https://static.pib.gov.in/WriteReadData/specificdocs/documents/2024/dec/doc20241228477601.pdf
+Official historical description; no current user-count claim is made here.
+
+Model primary sources:
+S6. https://huggingface.co/gianlab/swin-tiny-patch4-window7-224-finetuned-skin-cancer
+S7. https://huggingface.co/openai/whisper-tiny
+
+Local source of truth:
+README.md — setup and limitations, including Tamil/Tanglish addition.
+PROJECT_CONTEXT.md — phase history and later additions.
+docs/FINAL_PROJECT_REPORT.md — historical Phase 8 handoff, 244-test snapshot.
+docs/DEMO_GUIDE.md — timed runnable demonstration.
+backend/tests/test_voice.py — language regression tests.
+Latest post-language backend result: 255, not the historical 244.
+
+FINAL REMINDER
+--------------
+You do not need to pretend you solved all of healthcare. Know what the software
+does, show it, acknowledge evidence gaps and explain the next experiment.
+A precise answer is stronger than a big claim a judge can disprove immediately.

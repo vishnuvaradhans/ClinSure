@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.local
+*.log
+backend/tests/generated/
+backend/data/
+*.sqlite3
+*.sqlite3-*
+*.sqlite3.backup-*
+
+frontend/tests/synthetic-voice.wav

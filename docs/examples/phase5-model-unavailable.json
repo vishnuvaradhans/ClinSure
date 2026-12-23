@@ -1,0 +1,97 @@
+{
+  "case_id": "2060ca7b-f4fc-41b0-ad34-2a0cf0224f03",
+  "status": "completed",
+  "referral_level": "HUMAN_REVIEW",
+  "human_review_required": true,
+  "reason_codes": [
+    "NO_RULE_TRIGGERS",
+    "MODEL_UNAVAILABLE",
+    "MODEL_DOMAIN_UNCERTAIN",
+    "COMPARISON_UNAVAILABLE",
+    "INSUFFICIENT_COMPARISON_INFORMATION",
+    "AI_SIGNAL_NOT_USED",
+    "HUMAN_REVIEW_REQUIRED"
+  ],
+  "message": "The available information is not reliable enough for automated screening alone. A healthcare professional should review this case.",
+  "image_quality": {
+    "usable": true,
+    "blur_score": 3285.33,
+    "blurry": false,
+    "brightness_score": 125.0,
+    "contrast_score": 55.0,
+    "width": 512,
+    "height": 512,
+    "issues": []
+  },
+  "model_confidence": null,
+  "model_outputs": {
+    "model_name": "gianlab/swin-tiny-patch4-window7-224-finetuned-skin-cancer",
+    "model_revision": "3b408dc64c66e7a39c86b87d2283146821a8be28",
+    "mode": "local",
+    "is_mock": false,
+    "top_prediction": null,
+    "confidence": null,
+    "predictions": [],
+    "inference_success": false,
+    "error": "MODEL_UNAVAILABLE",
+    "reason_codes": [
+      "MODEL_UNAVAILABLE"
+    ]
+  },
+  "uncertainty": {
+    "assessed": true,
+    "uncertain": true,
+    "domain_status": "UNVERIFIED",
+    "reason_codes": [
+      "MODEL_DOMAIN_UNCERTAIN",
+      "MODEL_UNAVAILABLE"
+    ],
+    "metrics": {
+      "top_score": null,
+      "second_score": null,
+      "top_score_margin": null,
+      "score_sum": null,
+      "prediction_count": 0
+    },
+    "thresholds": {
+      "model_confidence": 0.8,
+      "top_score_margin": 0.2,
+      "score_sum_tolerance": 0.01
+    }
+  },
+  "contradiction": {
+    "status": "COMPARISON_UNAVAILABLE",
+    "reason_codes": [
+      "COMPARISON_UNAVAILABLE",
+      "INSUFFICIENT_COMPARISON_INFORMATION",
+      "MODEL_DOMAIN_UNCERTAIN"
+    ],
+    "rule_ids": []
+  },
+  "safety": {
+    "policy_version": "phase5-v1",
+    "questionnaire_referral_level": "SELF_CARE",
+    "questionnaire_reason_codes": [
+      "NO_RULE_TRIGGERS"
+    ],
+    "questionnaire_human_review_required": false,
+    "questionnaire_urgency_preserved": true,
+    "image_assessment_requested": true,
+    "ai_signal_used_as_evidence": false,
+    "human_review_triggers": [
+      "MODEL_UNAVAILABLE",
+      "MODEL_DOMAIN_UNCERTAIN",
+      "COMPARISON_UNAVAILABLE",
+      "INSUFFICIENT_COMPARISON_INFORMATION"
+    ],
+    "reason_codes": [
+      "MODEL_UNAVAILABLE",
+      "MODEL_DOMAIN_UNCERTAIN",
+      "COMPARISON_UNAVAILABLE",
+      "INSUFFICIENT_COMPARISON_INFORMATION",
+      "AI_SIGNAL_NOT_USED",
+      "HUMAN_REVIEW_REQUIRED"
+    ]
+  },
+  "created_at": "2026-09-20T15:20:03.644869Z"
+}

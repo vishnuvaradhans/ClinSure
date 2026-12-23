@@ -1,0 +1,124 @@
+{
+  "case_id": "5c651fcb-1801-4b68-875d-3dfbd8c2b190",
+  "status": "completed",
+  "referral_level": "PRIORITY_REVIEW",
+  "human_review_required": true,
+  "reason_codes": [
+    "BLEEDING_PRESENT",
+    "MODEL_DOMAIN_UNCERTAIN",
+    "LOW_MODEL_CONFIDENCE",
+    "COMPARISON_UNAVAILABLE",
+    "AI_SIGNAL_NOT_USED",
+    "HUMAN_REVIEW_REQUIRED",
+    "QUESTIONNAIRE_PRIORITY_PRESERVED"
+  ],
+  "message": "Prompt medical evaluation is recommended.",
+  "image_quality": {
+    "usable": true,
+    "blur_score": 3285.33,
+    "blurry": false,
+    "brightness_score": 125.0,
+    "contrast_score": 55.0,
+    "width": 512,
+    "height": 512,
+    "issues": []
+  },
+  "model_confidence": 0.536,
+  "model_outputs": {
+    "model_name": "gianlab/swin-tiny-patch4-window7-224-finetuned-skin-cancer",
+    "model_revision": "3b408dc64c66e7a39c86b87d2283146821a8be28",
+    "mode": "local",
+    "is_mock": false,
+    "top_prediction": "Melanocytic-nevi",
+    "confidence": 0.536,
+    "predictions": [
+      {
+        "label": "Melanocytic-nevi",
+        "score": 0.536
+      },
+      {
+        "label": "Actinic-keratoses",
+        "score": 0.239
+      },
+      {
+        "label": "Basal-cell-carcinoma",
+        "score": 0.1
+      },
+      {
+        "label": "Benign-keratosis-like-lesions",
+        "score": 0.05
+      },
+      {
+        "label": "Dermatofibroma",
+        "score": 0.03
+      },
+      {
+        "label": "Melanoma",
+        "score": 0.025
+      },
+      {
+        "label": "Vascular-lesions",
+        "score": 0.02
+      }
+    ],
+    "inference_success": true,
+    "error": null,
+    "reason_codes": [
+      "MODEL_SUCCESS"
+    ]
+  },
+  "uncertainty": {
+    "assessed": true,
+    "uncertain": true,
+    "domain_status": "UNVERIFIED",
+    "reason_codes": [
+      "MODEL_DOMAIN_UNCERTAIN",
+      "LOW_MODEL_CONFIDENCE"
+    ],
+    "metrics": {
+      "top_score": 0.536,
+      "second_score": 0.239,
+      "top_score_margin": 0.29700000000000004,
+      "score_sum": 1.0,
+      "prediction_count": 7
+    },
+    "thresholds": {
+      "model_confidence": 0.8,
+      "top_score_margin": 0.2,
+      "score_sum_tolerance": 0.01
+    }
+  },
+  "contradiction": {
+    "status": "COMPARISON_UNAVAILABLE",
+    "reason_codes": [
+      "COMPARISON_UNAVAILABLE",
+      "MODEL_DOMAIN_UNCERTAIN"
+    ],
+    "rule_ids": []
+  },
+  "safety": {
+    "policy_version": "phase5-v1",
+    "questionnaire_referral_level": "PRIORITY_REVIEW",
+    "questionnaire_reason_codes": [
+      "BLEEDING_PRESENT"
+    ],
+    "questionnaire_human_review_required": false,
+    "questionnaire_urgency_preserved": true,
+    "image_assessment_requested": true,
+    "ai_signal_used_as_evidence": false,
+    "human_review_triggers": [
+      "MODEL_DOMAIN_UNCERTAIN",
+      "LOW_MODEL_CONFIDENCE",
+      "COMPARISON_UNAVAILABLE"
+    ],
+    "reason_codes": [
+      "MODEL_DOMAIN_UNCERTAIN",
+      "LOW_MODEL_CONFIDENCE",
+      "COMPARISON_UNAVAILABLE",
+      "AI_SIGNAL_NOT_USED",
+      "HUMAN_REVIEW_REQUIRED",
+      "QUESTIONNAIRE_PRIORITY_PRESERVED"
+    ]
+  },
+  "created_at": "2026-09-20T15:20:03.629122Z"
+}

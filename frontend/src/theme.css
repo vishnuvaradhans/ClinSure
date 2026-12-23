@@ -1,0 +1,114 @@
+:root { color-scheme: light; }
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #cbdacf;
+  border-radius: 10px;
+  background: #fff;
+  color: #245440;
+  cursor: pointer;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+.theme-toggle:hover { background: #e7f1e9; }
+@media (max-width: 700px) {
+  .theme-toggle span { display: none; }
+  .site-header { gap: 10px; }
+}
+@media (max-width: 420px) {
+  .environment { display: none; }
+  .theme-toggle { margin-left: auto; }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  color: #e1eee7;
+  background: #101916;
+  --night-panel: #18251f;
+  --night-raised: #21332b;
+  --night-border: #3a5145;
+  --night-muted: #afc2b6;
+  --night-accent: #97d5b6;
+}
+[data-theme="dark"] .site-header { background: #142019; border-color: var(--night-border); }
+[data-theme="dark"] :is(.status-card, .module-card, .questionnaire-form, .screening-result,
+  .demo-metric-grid article, .case-card, .audit-details, .follow-up-form, .art-label, .art-center) {
+  background: var(--night-panel);
+  border-color: var(--night-border);
+}
+[data-theme="dark"] :is(.workspace-nav a, .back-link, .secondary-button, .theme-toggle) {
+  background: var(--night-panel);
+  color: var(--night-accent);
+  border-color: var(--night-border);
+}
+[data-theme="dark"] :is(.theme-toggle:hover, .secondary-button:hover, .workspace-nav a:hover, .case-card:hover) {
+  background: var(--night-raised);
+  border-color: #6caa8d;
+}
+[data-theme="dark"] :is(.workspace-nav a[aria-current="page"], .submit-button) {
+  background: #98d6b8;
+  color: #10281c;
+  border-color: #98d6b8;
+}
+[data-theme="dark"] :is(.header-caption, .environment, .version, .breadcrumb, .eyebrow,
+  .intro p, .art-caption, .status-card p, .endpoint, .status-footer small, .module-count,
+  .section-description, .planned, .module-card p, .module-phase, .module-phase > span,
+  .principle-note p, footer, .demo-overview > p, .case-workspace > p, .demo-metric-grid span,
+  .case-card small, .audit-timeline small, .flow-guide small, .image-upload > p,
+  .image-upload > legend span, .upload-content p, .symptom-fields > p,
+  .symptom-question legend span, .form-actions > span, .result-meta,
+  .decision-path span, .decision-path li::before, .quality-feedback details) {
+  color: var(--night-muted);
+}
+[data-theme="dark"] :is(.brand > span:last-child, h1 em, .green, .breadcrumb strong,
+  .art-label, .art-center, .icon-box, .module-icon, .connection, .endpoint code,
+  .status-footer button, .docs-link, .principle-note, .principle-note strong,
+  .case-open, .upload-symbol, .safety-details > summary, .ai-analysis .model-score) {
+  color: var(--night-accent);
+}
+[data-theme="dark"] :is(.icon-box, .module-icon, .endpoint code, .principle-note,
+  .flow-guide li, .timeline-number, .audit-reasons article, .storage-notice,
+  .decision-path li, .upload-panel, .upload-symbol, .ai-analysis, .quality-feedback) {
+  background: var(--night-raised);
+  border-color: var(--night-border);
+}
+[data-theme="dark"] :is(.case-fields input, .case-fields select, .case-fields textarea,
+  .tracker-filters select, .follow-up-form select, .follow-up-form textarea) {
+  color: #e1eee7;
+  background: #111e17;
+  border-color: #5c7565;
+}
+[data-theme="dark"] ::placeholder { color: #9eb0a5; opacity: 1; }
+[data-theme="dark"] :is(.symptom-question, .answer-options label, .safety-details,
+  .ai-analysis details, .ai-analysis th, .ai-analysis td, .audit-timeline li,
+  .version, .module-count, .endpoint, .module-phase, footer, .orbit) {
+  border-color: var(--night-border);
+}
+[data-theme="dark"] .answer-options label:has(input:checked) {
+  background: #294c3a;
+  border-color: #97d5b6;
+}
+[data-theme="dark"] .answer-options input { accent-color: #97d5b6; }
+[data-theme="dark"] :is(.prototype-notice, .human-review-notice, .quality-fail, .demo-badge, .review-pill) {
+  background: #352c1c;
+  color: #f0d59e;
+  border-color: #a27d3d;
+}
+[data-theme="dark"] .form-error { background: #3c231e; color: #ffc1ac; border-color: #b6765f; }
+[data-theme="dark"] :is(.connection.offline, .status-card .error-detail, .remove-image) { color: #ffbc9d; }
+[data-theme="dark"] .save-notice { background: #203c2c; color: #abe3bd; }
+[data-theme="dark"] :is(.result-PRIORITY_REVIEW, .case-PRIORITY_REVIEW) { border-top-color: #f19876; }
+[data-theme="dark"] :is(.result-CLINICAL_REVIEW, .result-HUMAN_REVIEW) { border-top-color: #e3b565; }
+[data-theme="dark"] .header-divider { background: var(--night-border); }
+[data-theme="dark"] .principle-art { background: radial-gradient(ellipse, #253e2e 0, transparent 67%); }
+[data-theme="dark"] .phase-card { background: #204c3c; }
+[data-theme="dark"] :is(button, a, input, select, textarea, summary):focus-visible {
+  outline: 3px solid #edc878;
+  outline-offset: 3px;
+}

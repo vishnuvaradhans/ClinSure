@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "case_id": "baae9ad3-2462-4243-8e99-2aa6739e6209",
+  "timestamp": "2026-09-21T15:10:31.984351Z",
+  "questionnaire_referral": "PRIORITY_REVIEW",
+  "image_quality_status": "NOT_REQUESTED",
+  "model_status": "NOT_REQUESTED",
+  "model_confidence": null,
+  "uncertainty_status": "NOT_APPLICABLE",
+  "contradiction_status": "NOT_APPLICABLE",
+  "final_referral": "PRIORITY_REVIEW",
+  "human_review_required": false,
+  "reason_codes": [
+    "BLEEDING_PRESENT"
+  ],
+  "reasons": [
+    {
+      "source": "questionnaire",
+      "code": "BLEEDING_PRESENT",
+      "description": "Recorded questionnaire rule code: bleeding present."
+    },
+    {
+      "source": "final",
+      "code": "BLEEDING_PRESENT",
+      "description": "Recorded final rule code: bleeding present."
+    }
+  ],
+  "timeline": [
+    {
+      "stage": "Questionnaire received",
+      "status": "RECEIVED",
+      "reason_codes": []
+    },
+    {
+      "stage": "Image quality",
+      "status": "NOT_REQUESTED",
+      "reason_codes": []
+    },
+    {
+      "stage": "AI model",
+      "status": "NOT_REQUESTED",
+      "reason_codes": []
+    },
+    {
+      "stage": "Questionnaire triage",
+      "status": "PRIORITY_REVIEW",
+      "reason_codes": [
+        "BLEEDING_PRESENT"
+      ]
+    },
+    {
+      "stage": "Uncertainty",
+      "status": "NOT_APPLICABLE",
+      "reason_codes": []
+    },
+    {
+      "stage": "Compatibility",
+      "status": "NOT_APPLICABLE",
+      "reason_codes": []
+    },
+    {
+      "stage": "Human review",
+      "status": "NOT_REQUIRED",
+      "reason_codes": []
+    },
+    {
+      "stage": "Final referral",
+      "status": "PRIORITY_REVIEW",
+      "reason_codes": [
+        "BLEEDING_PRESENT"
+      ]
+    }
+  ],
+  "result": {
+    "case_id": "baae9ad3-2462-4243-8e99-2aa6739e6209",
+    "status": "completed",
+    "referral_level": "PRIORITY_REVIEW",
+    "human_review_required": false,
+    "reason_codes": [
+      "BLEEDING_PRESENT"
+    ],
+    "message": "Prompt medical evaluation is recommended.",
+    "image_quality": null,
+    "model_confidence": null,
+    "model_outputs": null,
+    "uncertainty": {
+      "assessed": false,
+      "uncertain": false,
+      "domain_status": "NOT_APPLICABLE",
+      "reason_codes": [],
+      "metrics": {
+        "top_score": null,
+        "second_score": null,
+        "top_score_margin": null,
+        "score_sum": null,
+        "prediction_count": 0
+      },
+      "thresholds": {
+        "model_confidence": 0.8,
+        "top_score_margin": 0.2,
+        "score_sum_tolerance": 0.01
+      }
+    },
+    "contradiction": {
+      "status": "NOT_APPLICABLE",
+      "reason_codes": [],
+      "rule_ids": []
+    },
+    "safety": {
+      "policy_version": "phase5-v1",
+      "questionnaire_referral_level": "PRIORITY_REVIEW",
+      "questionnaire_reason_codes": [
+        "BLEEDING_PRESENT"
+      ],
+      "questionnaire_human_review_required": false,
+      "questionnaire_urgency_preserved": true,
+      "image_assessment_requested": false,
+      "ai_signal_used_as_evidence": false,
+      "human_review_triggers": [],
+      "reason_codes": []
+    },
+    "created_at": "2026-09-21T15:10:31.984351Z",
+    "persistence": null
+  }
+}

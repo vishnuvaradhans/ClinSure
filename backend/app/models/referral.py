@@ -1,0 +1,9 @@
+from enum import Enum
+
+
+class ReferralLevel(str, Enum):
+    SELF_CARE = "SELF_CARE"
+    ROUTINE_REVIEW = "ROUTINE_REVIEW"
+    CLINICAL_REVIEW = "CLINICAL_REVIEW"
+    PRIORITY_REVIEW = "PRIORITY_REVIEW"
+    HUMAN_REVIEW = "HUMAN_REVIEW"
