@@ -24,7 +24,7 @@ export default function AIAnalysis({ model }) {
       ) : <p>{failures[model.error] || "AI analysis is unavailable. No model signal was produced."}</p>}
       <p><strong>AI output is an internal screening signal and is not a medical diagnosis.</strong></p>
       <p>The deterministic safety engine assesses uncertainty and can require human review. Model classes never generate advice or reduce questionnaire urgency.</p>
-      <p className="image-hint">Research scope: dermoscopic skin-lesion images. General wounds and ordinary smartphone photos are outside the intended research domain; this prototype has no clinical validation.</p>
+      <p className="image-hint">Skin lesion research only. Scores are uncalibrated. General wounds and arbitrary phone photos have no verified suitability.</p>
       <details>
         <summary>Developer / demo model details</summary>
         <p className="model-id">Model: {model.model_name}<br />Revision: {model.model_revision}<br />Mode: {model.mode}</p>

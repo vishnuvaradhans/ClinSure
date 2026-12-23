@@ -29,6 +29,12 @@ TAMIL_ALIASES = {
     "recent_injury": "சமீபத்திய காயம்|sameebathiya kaayam",
     "worsening_over_time": "அறிகுறிகள் மோசமாகின்றன|arigurigal mosamagindrana",
 }
+HINDI = dict(pain="दर्द", swelling="सूजन", redness="लालिमा", fever="बुखार",
+             bleeding="खून|खून बह रहा", discharge="मवाद", numbness="सुन्नपन",
+             recent_injury="चोट", worsening_pain="दर्द बढ़ रहा", spreading_redness="लालिमा फैल रही",
+             worsening_over_time="लक्षण बढ़ रहे")
+for key, words in HINDI.items():
+    ALIASES[key] += "|" + words
 for _key, _aliases in TAMIL_ALIASES.items():
     ALIASES[_key] += "|" + _aliases
 TAMIL_NUMBERS = {"ஒரு": 1, "இரண்டு": 2, "மூன்று": 3, "நான்கு": 4, "ஐந்து": 5,
@@ -42,7 +48,7 @@ def extract(transcript):
     values = {}
     # Keep conjunctions intact: splitting "no fever and swelling" would invent positive swelling.
     # Ambiguous compound clauses stay unknown; isolated statements retain their meaning.
-    clauses = re.split(r"[.,;!\n]", unicodedata.normalize("NFC", transcript).lower())
+    clauses = re.split(r"[.,;।!\n]", unicodedata.normalize("NFC", transcript).lower())
     duration_pattern = r"(?:for|since|around) (\d+|one|two|three|four|five|six|seven|eight|nine|ten) days?(?: ago)?"
     durations = []
     for clause in clauses:
@@ -55,14 +61,18 @@ def extract(transcript):
         if found:
             value = found[1]
             durations.append(int(value) if value.isdigit() else TAMIL_NUMBERS[value])
+    for clause in clauses:
+        match = re.fullmatch(r"(\d+) (?:दिन|din)(?: से| se)?", clause.strip())
+        if match:
+            durations.append(int(match[1]))
     for key, aliases in ALIASES.items():
         mentions = []
         for clause in clauses:
             clause = clause.strip()
             if not re.search(rf"(?<!\w)(?:{aliases})(?!\w)", clause):
                 continue
-            positive = rf"(?:(?:i have|i feel|there is|there's|the area is|it is|my wound is|the wound is) )?(?:{aliases})(?: (?:present|hai))?"
-            negative = rf"(?:(?:i have no|i do not have|i don't have|no) (?:{aliases})|(?:{aliases}) (?:is absent|nahi hai|nahin hai))"
+            positive = rf"(?:(?:i have|i have a|i am experiencing|i feel|मुझे|mujhe|there is|there's|the area is|it is|my wound is|the wound is) )?(?:{aliases})(?: (?:present|hai|है|हैं))?"
+            negative = rf"(?:(?:i have no|i do not have|i don't have|no) (?:{aliases})|(?:(?:मुझे|mujhe) )?(?:{aliases}) (?:नहीं है|is absent|nahi hai|nahin hai))"
             tamil_positive = rf"(?:(?:எனக்கு|enakku|enaku) )?(?:{aliases})(?: (?:இருக்கிறது|இருக்கு|உள்ளது|irukku|irukkiradhu))?"
             tamil_negative = rf"(?:(?:எனக்கு|enakku|enaku) )?(?:{aliases}) (?:இல்லை|இல்ல|illa|illai|illaiye)"
             if re.fullmatch(negative, clause) or re.fullmatch(tamil_negative, clause): mentions.append(False)

@@ -394,3 +394,7 @@
 .safety-metrics dt { font-weight: 600; }
 .safety-metrics dd { margin: 0; }
 @media (max-width: 520px) { .safety-metrics { grid-template-columns: 1fr; gap: 4px; } .safety-metrics dd { margin-bottom: 10px; } .safety-details { padding: 14px; } }
+
+.intake-review { overflow-wrap:anywhere; padding:var(--space-3, 24px); border:1px solid var(--ui-border); border-radius:var(--ui-radius); }
+.intake-review p { margin: 8px 0; }
+.questionnaire-form progress { width:100%; accent-color:var(--ui-accent); margin-bottom:16px; }

@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # ClinSure
 
 **Get the right next step, safely.** ClinSure is a hackathon demonstration of symptom screening and referral guidance. People can enter answers by typing or reviewed voice input, optionally submit a supported skin-lesion image for quality checks, and view a predefined next-step message with reasons.
@@ -75,7 +74,19 @@ To download the pinned local models, run from the `backend` directory:
 ..\.venv\Scripts\python.exe -m scripts.download_voice_model
 ```
 
-The optional image classifier was trained on dermoscopic skin-lesion research images; it is not intended for ordinary wounds or general phone photos. Its scores are model outputs, not disease probabilities. The local speech model and constrained answer extraction may mishear or miss information. Review every transcript and answer before confirming. Browser read-aloud requires a suitable installed voice for Tamil or Hindi; the written message remains available if speech is unavailable.
+### SkinTag SigLIP
+
+Use [skintaglabs/siglip-skin-lesion-classifier](https://huggingface.co/skintaglabs/siglip-skin-lesion-classifier) v1. The downloader caches the 3.5 GB checkpoint and processor metadata. Run the smoke test from backend.
+
+~~~powershell
+..\.venv\Scripts\python.exe -m scripts.smoke_test_skintag
+~~~
+
+Set MODEL_DEVICE to auto, cpu, cuda or mps and optionally set MODEL_CACHE_DIR to the same absolute directory for setup and serving. Only CPU was exercised. See [migration notes](docs/SKINTAG_MIGRATION.md) for checkpoint revisions, limitations and regression checks.
+
+## Voice input
+
+Select Use Voice, optionally listen to the questions, record short statements, and review the transcript. Extract answers, correct each field, select Review answers and explicitly confirm before continuing. Manual entry uses the same form and review step. Unknown symptoms remain unknown. Speech extraction covers limited English, Hindi, Tamil, Hinglish and Tanglish patterns. Additional context is entered in the shared form. Browser voices depend on device availability.
 
 ## Tests and production build
 
@@ -103,6 +114,3 @@ The follow-up tracker is a demonstration workflow. A “reviewed” or “referr
 - [Judge FAQ](docs/JUDGE_FAQ.md)
 - [UI localization handoff](docs/UI_LOCALIZATION_REPORT.md)
 - [Project context](PROJECT_CONTEXT.md)
-=======
-# ClinSure
->>>>>>> 1766f72db44fa837eaa5634a384a28c6f4139b98

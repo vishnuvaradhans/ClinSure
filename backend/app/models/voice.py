@@ -1,5 +1,6 @@
 """Voice transport contracts; no medical decisions."""
 from typing import Literal
+from app.models.symptoms import SymptomFlags
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, model_validator
 
 class VoiceModel(BaseModel):
@@ -15,19 +16,9 @@ class InputMetadata(VoiceModel):
     symptoms_corrected: StrictBool = False
     is_mock: StrictBool = False
 
-class Candidate(VoiceModel):
+
+class Candidate(SymptomFlags, VoiceModel):
     duration_days: int | None = Field(..., ge=0, le=36500, strict=True)
-    pain: StrictBool | None
-    worsening_pain: StrictBool | None
-    swelling: StrictBool | None
-    redness: StrictBool | None
-    spreading_redness: StrictBool | None
-    fever: StrictBool | None
-    bleeding: StrictBool | None
-    discharge: StrictBool | None
-    numbness: StrictBool | None
-    recent_injury: StrictBool | None
-    worsening_over_time: StrictBool | None
 
 class Transcription(VoiceModel):
     success: StrictBool

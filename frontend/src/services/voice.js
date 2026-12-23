@@ -17,11 +17,12 @@ export async function transcribeAudio(blob, language) {
   }
   return result;
 }
-const symptomKeys = ["pain","worsening_pain","swelling","redness","spreading_redness","fever","bleeding","discharge","numbness","recent_injury","worsening_over_time"];
+import {questions} from "./questionnaire.js";
+const symptomKeys = questions.map(([key]) => key);
 export async function extractSymptoms(session_id, transcript) {
   const result = await post("extract", {session_id, transcript});
   const candidate = result?.candidate;
-  if (!candidate || Object.keys(candidate).length !== 12 || !Object.hasOwn(candidate,"duration_days") ||
+  if (!candidate || Object.keys(candidate).length !== symptomKeys.length + 1 || !Object.hasOwn(candidate,"duration_days") ||
       !(candidate.duration_days === null || (Number.isSafeInteger(candidate.duration_days) && candidate.duration_days >= 0 && candidate.duration_days <= 36500)) ||
       symptomKeys.some(key => !Object.hasOwn(candidate,key) || !(candidate[key] === null || typeof candidate[key] === "boolean"))) {
     throw new Error("The extracted answers could not be validated. Edit the transcript and retry, or use the questionnaire.");

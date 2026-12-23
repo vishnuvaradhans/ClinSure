@@ -133,7 +133,7 @@ export async function submitScreening(payload, image = null, onProgress = null) 
     options = { method: "POST", body };
   }
   if (image && onProgress) options.headers = { Accept: "application/x-ndjson" };
-  const result = await request("/api/screening", options, 75000, image ? onProgress : null);
+  const result = await request("/api/screening", options, image ? 170000 : 75000, image ? onProgress : null);
   return validateScreeningResult(result, Boolean(image));
 }
 

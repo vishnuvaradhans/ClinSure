@@ -15,7 +15,7 @@ def assess_uncertainty(model: ImageModelResult | dict | None, *, image_requested
         return UncertaintyResult(assessed=False, uncertain=False,
                                  domain_status="NOT_APPLICABLE", thresholds=thresholds)
     # No domain detector or verified acquisition metadata exists. Never infer
-    # dermoscopic suitability from sharpness, class label, score or MIME type.
+    # skin-lesion capture suitability from sharpness, class label, score or MIME type.
     reasons = ["MODEL_DOMAIN_UNCERTAIN"]
     domain = "UNVERIFIED"
     metrics = UncertaintyMetrics()

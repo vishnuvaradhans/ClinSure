@@ -10,13 +10,13 @@ No. It produces prototype referral categories, not diagnoses or medicines. The r
 AI cannot downgrade questionnaire urgency. Missing or unsupported information adds caution. Backend deterministic rules make the final decision; the UI presents it.
 
 **What AI is actually running?**
-The local image adapter uses a pinned Swin Tiny checkpoint fine-tuned on HAM10000 dermoscopic research images. Local speech uses pinned Whisper tiny. Both were exercised with synthetic fixtures. Mock adapters are explicit and labeled; they never silently replace failed local inference. See the README's primary model-card links and revisions.
+The local image adapter uses the pinned SkinTag SigLIP v1 binary skin lesion checkpoint. Local speech uses pinned Whisper tiny. Both were exercised with synthetic fixtures. Mock adapters are explicit and labeled; they never silently replace failed local inference. See the README's primary model-card links and revisions.
 
 **Are the scores disease probabilities?**
 No. They are uncalibrated classifier signals. The system has no prospective clinical performance evidence. A high score cannot establish a correct diagnosis or safe referral.
 
 **Why does a clear image still require human review?**
-Sharpness, brightness and contrast do not verify dermoscopic capture or medical relevance. The app cannot verify model-domain suitability. All uploaded image cases therefore retain domain uncertainty.
+Sharpness, brightness and contrast do not verify acquisition conditions or medical relevance. The app cannot verify model-domain suitability. All uploaded image cases therefore retain domain uncertainty.
 
 **Does it detect symptom/image contradictions?**
 There is a typed compatibility assessment and conservative escalation, but no clinically validated mapping between the questionnaire and model classes. Unsupported comparisons are explicitly unavailable. We do not claim clinical contradiction detection.

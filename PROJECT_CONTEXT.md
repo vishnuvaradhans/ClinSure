@@ -1,3 +1,7 @@
+## Current migration
+
+[SkinTag SigLIP v1 migration](docs/SKINTAG_MIGRATION.md) supersedes historical image-model, questionnaire, timeout and test details below. The shared form now accepts explicit Unknown and includes a review step. The deterministic triage and referral functions retain their existing rules. The new policy identifier distinguishes image metadata for immutable audit reconstruction.
+
 # Project
 
 ClinSure

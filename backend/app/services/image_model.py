@@ -87,6 +87,8 @@ class LocalTransformersAdapter:
             )
         except subprocess.TimeoutExpired:
             raise ModelFailure("MODEL_TIMEOUT") from None
+        if result.returncode == 2:
+            raise ModelFailure("MODEL_RESPONSE_INVALID")
         if result.returncode:
             raise ModelFailure("MODEL_UNAVAILABLE")
         try:
@@ -138,13 +140,13 @@ def analyze_image(image_bytes: bytes, content_type: str = "image/png",
             on_start("model_demo" if settings.mode == "mock" else "model_analyzing")
         raw = adapter.predict(encoded.tobytes())
         allowed = {"DEMO_PATTERN_A", "DEMO_PATTERN_B"} if settings.mode == "mock" else set(LABELS)
-        if not isinstance(raw, list) or not 1 <= len(raw) <= len(allowed):
+        if not isinstance(raw, list) or len(raw) != len(allowed):
             raise ModelFailure("MODEL_RESPONSE_INVALID")
         predictions = [Prediction.model_validate(item) for item in raw]
         labels = [p.label for p in predictions]
         if len(set(labels)) != len(labels) or not set(labels) <= allowed:
             raise ModelFailure("MODEL_RESPONSE_INVALID")
-        if not 0 < sum(p.score for p in predictions) <= 1.001:
+        if abs(sum(p.score for p in predictions) - 1.0) > 1e-6:
             raise ModelFailure("MODEL_RESPONSE_INVALID")
         predictions.sort(key=lambda p: p.score, reverse=True)
         return ImageModelResult(

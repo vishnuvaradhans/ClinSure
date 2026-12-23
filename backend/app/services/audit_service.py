@@ -5,7 +5,7 @@ from app.models.screening import ScreeningResult
 DESCRIPTIONS = {
     "LOW_MODEL_CONFIDENCE": "Top model score is below the configured prototype engineering criterion.",
     "SMALL_TOP_SCORE_MARGIN": "Top two model scores are closer than the configured engineering margin.",
-    "MODEL_DOMAIN_UNCERTAIN": "Image suitability for the dermoscopic research model is unverified.",
+    "MODEL_DOMAIN_UNCERTAIN": "Image suitability for the skin-lesion research model is unverified.",
     "MODEL_DOMAIN_UNSUPPORTED": "The structured domain assessment reports unsupported input.",
     "COMPARISON_UNAVAILABLE": "No defensible implemented rule compares these signals.",
     "INSUFFICIENT_COMPARISON_INFORMATION": "Structured information is insufficient for comparison.",
@@ -44,7 +44,12 @@ def build_audit(result: ScreeningResult) -> AuditRecord:
         "safety": s.reason_codes if s else [],
         "final": result.reason_codes,
     }
-    reasons = [AuditReason(source=source, code=code, description=DESCRIPTIONS.get(code,
+    # Old snapshots are reconstructed for integrity checks, including the original wording.
+    descriptions = DESCRIPTIONS
+    if s and s.policy_version == "phase5-v1":
+        descriptions = {**DESCRIPTIONS, "MODEL_DOMAIN_UNCERTAIN":
+            "Image suitability for the dermoscopic research model is unverified."}
+    reasons = [AuditReason(source=source, code=code, description=descriptions.get(code,
         f"Recorded {source.replace('_', ' ')} rule code: {code.replace('_', ' ').lower()}."))
         for source, codes in sources.items() for code in dict.fromkeys(codes)]
     def step(stage, status, source=None):

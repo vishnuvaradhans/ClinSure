@@ -77,7 +77,7 @@ language barriers: users must review the transcript and structured fields.
 Most of the interface and all referral messages remain English.
 
 The scope is narrow. There are eleven symptom flags, duration and age context.
-It is not a comprehensive symptom checker. The image model's dermoscopic
+It is not a comprehensive symptom checker. The image model's
 skin-lesion domain is different from general wound complaints. That mismatch
 is a limitation, not something the prototype has clinically solved.
 
@@ -226,9 +226,9 @@ claim the prototype has solved every safety problem.
 7. MODELS, VOICE AND DATA
 ========================
 Image checkpoint:
-gianlab/swin-tiny-patch4-window7-224-finetuned-skin-cancer
-Revision: 3b408dc64c66e7a39c86b87d2283146821a8be28
-Its model card describes HAM10000 skin-lesion fine-tuning. Dermoscopic images
+skintaglabs/siglip-skin-lesion-classifier
+Revision: c0b8cb4bc35f4f353c3c231f4b25b8af86590912
+Its model card describes dermoscopic, clinical and phone lesion images. Dermoscopic images
 come from specialized skin imaging; casual smartphone wound photos are different.
 You integrated this model, not trained it from scratch. See source S6.
 
@@ -514,11 +514,11 @@ A. Primarily engineering integration around existing pretrained models.
 AI AND MEDICAL LIMITS
 
 Q17. Which models did you train?
-A. None from scratch. We integrated pinned Swin Tiny and Whisper tiny checkpoints.
+A. None from scratch. We integrated pinned SkinTag SigLIP v1 and Whisper tiny checkpoints.
    Extraction and referrals are rules, not a newly trained medical model.
 
 Q18. Where is your training dataset?
-A. We collected none. The image model card describes HAM10000 fine-tuning. Our
+A. We collected none. The image model card describes mixed skin lesion datasets. Our
    synthetic/software fixtures are not a clinical evaluation dataset.
 
 Q19. TOUGH: What is your accuracy?
@@ -765,7 +765,7 @@ https://static.pib.gov.in/WriteReadData/specificdocs/documents/2024/dec/doc20241
 Official historical description; no current user-count claim is made here.
 
 Model primary sources:
-S6. https://huggingface.co/gianlab/swin-tiny-patch4-window7-224-finetuned-skin-cancer
+S6. https://huggingface.co/skintaglabs/siglip-skin-lesion-classifier
 S7. https://huggingface.co/openai/whisper-tiny
 
 Local source of truth:

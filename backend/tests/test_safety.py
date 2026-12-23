@@ -21,8 +21,8 @@ from tests.test_triage import payload
 from tests.test_image_api import client, upload
 
 
-def model_with_scores(scores=None, top_label=LABELS[4]):
-    scores = scores or [.9, .05, .01, .01, .01, .01, .01]
+def model_with_scores(scores=None, top_label=LABELS[0]):
+    scores = scores or [.9,.1]
     labels = [top_label, *[label for label in LABELS if label != top_label]]
     pairs = sorted(zip(labels, scores), key=lambda pair: pair[1], reverse=True)
     return ImageModelResult(model_name=DEFAULT_MODEL, model_revision=DEFAULT_REVISION,
@@ -39,10 +39,10 @@ def safety_decision(answers=None, model=None):
 
 
 @pytest.mark.parametrize("scores,expected", [
-    ([.9,.05,.01,.01,.01,.01,.01], set()),
-    ([.536,.239,.1,.05,.03,.025,.02], {"LOW_MODEL_CONFIDENCE"}),
-    ([.45,.44,.03,.02,.02,.02,.02], {"LOW_MODEL_CONFIDENCE", "SMALL_TOP_SCORE_MARGIN"}),
-    ([.8,.1,.02,.02,.02,.02,.02], set()),
+    ([.9,.1], set()),
+    ([.65,.35], {"LOW_MODEL_CONFIDENCE"}),
+    ([.51,.49], {"LOW_MODEL_CONFIDENCE", "SMALL_TOP_SCORE_MARGIN"}),
+    ([.8,.2], set()),
 ])
 def test_score_and_margin_reasons(scores, expected):
     result = assess_uncertainty(model_with_scores(scores), image_requested=True)
@@ -55,7 +55,7 @@ def test_score_and_margin_reasons(scores, expected):
 
 @pytest.mark.parametrize("top,second,small", [(.6,.4,False),(.599,.401,True)])
 def test_margin_boundary_is_independent_of_top_threshold(top, second, small):
-    result = assess_uncertainty(model_with_scores([top,second,0,0,0,0,0]), image_requested=True,
+    result = assess_uncertainty(model_with_scores([top,second]), image_requested=True,
                                thresholds=SafetyThresholds(model_confidence=.5, top_score_margin=.2))
     assert ("SMALL_TOP_SCORE_MARGIN" in result.reason_codes) is small
     assert "LOW_MODEL_CONFIDENCE" not in result.reason_codes
@@ -96,7 +96,7 @@ def test_failure_causes_human_review_without_reassurance(code):
         assert "MODEL_DOMAIN_UNSUPPORTED" not in result.reason_codes
 
 
-@pytest.mark.parametrize("scores", [[.99,.01,0,0,0,0,0], [.536,.239,.1,.05,.03,.025,.02]])
+@pytest.mark.parametrize("scores", [[.99,.01], [.65,.35]])
 def test_priority_always_remains_urgent_despite_model(scores):
     result = safety_decision({"bleeding":True}, model_with_scores(scores))
     assert result.referral_level == "PRIORITY_REVIEW"
@@ -107,7 +107,7 @@ def test_priority_always_remains_urgent_despite_model(scores):
 
 def test_routine_and_clinical_preserve_urgency_with_review():
     for answers, level in [({"pain":True}, "ROUTINE_REVIEW"), ({"fever":True,"swelling":True}, "CLINICAL_REVIEW")]:
-        result = safety_decision(answers, model_with_scores([.45,.44,.03,.02,.02,.02,.02]))
+        result = safety_decision(answers, model_with_scores([.51,.49]))
         assert result.referral_level == level and result.human_review_required
 
 
@@ -158,7 +158,7 @@ def test_non_downgrade_invariant_over_every_level_class_score_and_failure():
     quality = analyze_image(image_bytes(), "image/png")
     models = [None, failure(ModelSettings(),"MODEL_TIMEOUT"),
               *[model_with_scores(scores, label) for label, scores in product(LABELS,
-                  [[.99,.01,0,0,0,0,0],[.536,.239,.1,.05,.03,.025,.02],[1/7]*7])]]
+                  [[.99,.01],[.65,.35],[.5,.5]])]]
     for level, model in product(ReferralLevel, models):
         q = TriageDecision(level, ("TEST_QUESTIONNAIRE",), MESSAGES[level], level == ReferralLevel.HUMAN_REVIEW)
         u = assess_uncertainty(model, image_requested=True)
@@ -194,11 +194,11 @@ def test_mock_can_never_be_accepted_as_medical_evidence(monkeypatch):
 
 
 def test_additive_api_contract_and_priority_example():
-    with patch("app.services.screening.analyze_model", return_value=model_with_scores([.536,.239,.1,.05,.03,.025,.02])):
+    with patch("app.services.screening.analyze_model", return_value=model_with_scores([.65,.35])):
         result = upload(questionnaire=payload(bleeding=True)).json()
     assert result["referral_level"] == "PRIORITY_REVIEW"
     assert result["human_review_required"]
-    assert result["uncertainty"]["metrics"]["top_score_margin"] == pytest.approx(.297)
+    assert result["uncertainty"]["metrics"]["top_score_margin"] == pytest.approx(.3)
     assert result["safety"]["questionnaire_referral_level"] == "PRIORITY_REVIEW"
     assert "LOW_MODEL_CONFIDENCE" in result["reason_codes"]
     assert len(result["reason_codes"]) == len(set(result["reason_codes"]))

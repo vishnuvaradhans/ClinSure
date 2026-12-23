@@ -148,12 +148,12 @@ def test_quality_rejection_never_calls_model(kind):
 
 def test_quality_pass_reaches_model_and_low_score_adds_safety_review(monkeypatch):
     enable(monkeypatch)
-    remote(monkeypatch, lambda request: httpx.Response(200, json=[{"label": label, "score": 1/7} for label in LABELS]))
+    remote(monkeypatch, lambda request: httpx.Response(200, json=[{"label": label, "score": 1/2} for label in LABELS]))
     baseline = client.post("/api/screening", json=payload()).json()
     result = upload().json()
     assert result["model_outputs"]["inference_success"]
-    assert result["model_confidence"] == pytest.approx(1/7)
-    assert len(result["model_outputs"]["predictions"]) == 7
+    assert result["model_confidence"] == pytest.approx(1/2)
+    assert len(result["model_outputs"]["predictions"]) == 2
     assert result["safety"]["questionnaire_referral_level"] == baseline["referral_level"]
     assert result["safety"]["questionnaire_reason_codes"] == baseline["reason_codes"]
     assert result["referral_level"] == "HUMAN_REVIEW"

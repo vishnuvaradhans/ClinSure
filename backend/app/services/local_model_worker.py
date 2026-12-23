@@ -1,27 +1,25 @@
-"""Isolated, offline CPU inference. Invoked only by LocalTransformersAdapter."""
+"""Offline process. No patient data on disk or in diagnostic output."""
 import io
 import json
 import sys
 
+from PIL import Image
+from app.services.skintag_adapter import predict
+
 
 def main():
-    import torch
-    from PIL import Image
-    from transformers import AutoImageProcessor, AutoModelForImageClassification
-
-    torch.set_num_threads(2)
-    model_id, revision = sys.argv[1:3]
-    options = dict(revision=revision, local_files_only=True, trust_remote_code=False)
-    processor = AutoImageProcessor.from_pretrained(model_id, use_fast=False, **options)
-    model = AutoModelForImageClassification.from_pretrained(model_id, weights_only=True, **options)
-    model.eval()
-    with Image.open(io.BytesIO(sys.stdin.buffer.read())) as image:
-        inputs = processor(images=image.convert("RGB"), return_tensors="pt")
-    with torch.inference_mode():
-        scores = model(**inputs).logits.softmax(dim=-1)[0].tolist()
-    print(json.dumps([{"label": model.config.id2label[i], "score": score}
-                      for i, score in enumerate(scores)]))
+    try:
+        with Image.open(io.BytesIO(sys.stdin.buffer.read())) as image:
+            result = predict(image, *sys.argv[1:3])
+    except MemoryError:
+        return 3
+    except ValueError:
+        return 2
+    except (OSError, RuntimeError, ImportError, KeyError):
+        return 1
+    print(json.dumps(result, allow_nan=False))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

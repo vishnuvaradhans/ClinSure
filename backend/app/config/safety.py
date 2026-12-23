@@ -1,7 +1,7 @@
 """Prototype ENGINEERING thresholds, never clinically validated safety cutoffs."""
 from pydantic import BaseModel, ConfigDict, Field
 
-POLICY_VERSION = "phase5-v1"
+POLICY_VERSION = "lesion-binary-v1"
 
 
 class SafetyThresholds(BaseModel):

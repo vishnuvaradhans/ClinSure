@@ -3,6 +3,7 @@ from enum import Enum
 from uuid import UUID
 from typing import Literal
 
+from app.models.symptoms import SymptomFlags
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 from app.models.voice import InputMetadata
 from app.models.image_quality import ImageQualityResult
@@ -15,21 +16,18 @@ class ContractModel(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
 
-class Symptoms(ContractModel):
+
+class Symptoms(SymptomFlags, ContractModel):
+    body_area: str | None = Field(None, max_length=100)
+    onset: str | None = Field(None, max_length=100)
+    pain_severity: Literal["mild", "moderate", "severe"] | None = None
+    previous_episode: StrictBool | None = None
+    prior_care: StrictBool | None = None
+    additional_concerns: str | None = Field(None, max_length=500)
+    follow_up_detail: str | None = Field(None, max_length=300)
     description: str = Field(min_length=1, max_length=4000)
     duration_days: int = Field(ge=0, strict=True)
     # None preserves legacy requests without silently interpreting missing answers as No.
-    pain: StrictBool | None = None
-    worsening_pain: StrictBool | None = None
-    swelling: StrictBool | None = None
-    redness: StrictBool | None = None
-    spreading_redness: StrictBool | None = None
-    fever: StrictBool | None = None
-    bleeding: StrictBool | None = None
-    discharge: StrictBool | None = None
-    numbness: StrictBool | None = None
-    recent_injury: StrictBool | None = None
-    worsening_over_time: StrictBool | None = None
 
 
 class AgeRange(str, Enum):

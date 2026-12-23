@@ -47,7 +47,7 @@ export default function ImageUpload({
   return <fieldset className="image-upload" disabled={disabled}>
       <legend>{tr("3. Add a photo")} <span>{tr("Optional")}</span>
       </legend>
-      <p>{tr("Use a non-identifying demo image. The optional model supports dermoscopic skin-lesion research images, not general wounds or ordinary smartphone photos.")}</p>
+      <p>{tr("Use a fictional skin lesion image without identifying details. General wounds and ordinary phone photos have not been validated for this demo.")}</p>
       <p className="image-hint">{tr("JPG or PNG \xB7 Up to 5 MiB. We check photo quality before analysis.")}</p>
       <input ref={input} className="image-file-input" id="screening-image" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" aria-label={tr("Upload skin lesion demo image")} onChange={choose} />
       <div className={`upload-panel ${file ? "has-image" : ""}`}>

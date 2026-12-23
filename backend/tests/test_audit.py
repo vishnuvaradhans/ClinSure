@@ -201,3 +201,14 @@ def test_cors_accepts_follow_up_patch_only_from_existing_origins():
     response=client.options("/api/follow-ups/anything",headers={"Origin":"http://127.0.0.1:5173","Access-Control-Request-Method":"PATCH","Access-Control-Request-Headers":"content-type"})
     assert response.status_code==200
     assert "PATCH" in response.headers["access-control-allow-methods"]
+
+
+def test_legacy_domain_description_still_reconstructs(monkeypatch):
+    monkeypatch.setenv("ENABLE_IMAGE_MODEL", "true")
+    monkeypatch.setenv("MODEL_MODE", "mock")
+    result = receive_screening(ScreeningRequest.model_validate(payload()), image_bytes(), "image/png")
+    legacy = result.model_copy(update={"safety": result.safety.model_copy(update={"policy_version":"phase5-v1"})})
+    case_store.save_result(legacy)
+    audit = case_store.get_audit(str(legacy.case_id))
+    assert any("dermoscopic research model" in r.description for r in audit.reasons)
+    assert all("dermoscopic research model" not in r.description for r in build_audit(result).reasons)

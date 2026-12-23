@@ -2,12 +2,7 @@
 import os
 from dataclasses import dataclass, field
 
-DEFAULT_MODEL = "gianlab/swin-tiny-patch4-window7-224-finetuned-skin-cancer"
-DEFAULT_REVISION = "3b408dc64c66e7a39c86b87d2283146821a8be28"
-LABELS = (
-    "Actinic-keratoses", "Basal-cell-carcinoma", "Benign-keratosis-like-lesions",
-    "Dermatofibroma", "Melanocytic-nevi", "Melanoma", "Vascular-lesions",
-)
+from app.services.skintag_adapter import MODEL as DEFAULT_MODEL, REVISION as DEFAULT_REVISION, CLASSES as LABELS
 
 
 @dataclass(frozen=True)
@@ -18,14 +13,14 @@ class ModelSettings:
     revision: str = DEFAULT_REVISION
     api_url: str = ""
     token: str = field(default="", repr=False)
-    timeout: float = 45
+    timeout: float = 150
     max_retries: int = 0
 
     @classmethod
     def from_env(cls):
-        timeout = float(os.getenv("MODEL_TIMEOUT_SECONDS", "45"))
+        timeout = float(os.getenv("MODEL_TIMEOUT_SECONDS", "150"))
         retries = int(os.getenv("MODEL_MAX_RETRIES", "0"))
-        if not 1 <= timeout <= 60 or not 0 <= retries <= 2:
+        if not 1 <= timeout <= 150 or not 0 <= retries <= 2:
             raise ValueError("Model limits out of range")
         return cls(
             enabled=os.getenv("ENABLE_IMAGE_MODEL", "false").lower() == "true",
