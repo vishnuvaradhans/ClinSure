@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, Request
 from starlette.concurrency import run_in_threadpool
 from pydantic import Field, StrictBool
 from app.models.voice import VoiceModel, ExtractionRequest, Candidate
-from app.models.screening import ScreeningRequest
+from app.models.screening import ScreeningRequest, SkinRequest
 from app.services.case_store import save_voice_attempt
 from app.services import speech_to_text, symptom_extractor, voice_sessions
 
@@ -32,7 +32,8 @@ async def transcribe(request: Request, language: str = "auto"):
 @router.post("/extract")
 def extract(request: ExtractionRequest):
     try:
-        candidate = Candidate.model_validate(symptom_extractor.extract(request.transcript))
+        candidate = (symptom_extractor.extract_skin(request.transcript) if request.questionnaire
+                     else Candidate.model_validate(symptom_extractor.extract(request.transcript)))
     except Exception:
         raise HTTPException(422, detail={"code": "EXTRACTION_FAILED", "message": "Could not extract symptoms. Edit the transcript, retry, or use the questionnaire."}) from None
     voice_sessions.extracted(request.session_id, request.transcript, candidate)
@@ -42,7 +43,7 @@ def extract(request: ExtractionRequest):
 class Confirmation(VoiceModel):
     session_id: str = Field(min_length=20, max_length=128)
     confirmed: StrictBool
-    questionnaire: ScreeningRequest
+    questionnaire: SkinRequest | ScreeningRequest
 
 @router.post("/confirm")
 def confirm(request: Confirmation):

@@ -1,3 +1,13 @@
+## Current skin-only intake (skin-v1)
+
+This section supersedes the historical intake descriptions below. The patient form uses one six-item definition in frontend/src/services/questionnaire.js for tap controls, spoken prompts, extraction validation and review. Both paths submit questionnaire="skin-v1", confirmed=true and symptoms through SkinRequest. SkinAnswers defines body_area (face/trunk/arms/legs/other), duration (under_week/weeks/months/over_three) and nullable strict booleans changed, bleeding_or_nonhealing, inflammation and fever_or_severe_pain. SkinSymptoms adds a nullable note capped at 500 characters. No intake ID, age or exact onset is needed. The server creates the case UUID. Missing and unsure values remain null.
+
+The voice extraction endpoint accepts the same questionnaire marker. Isolated statements may populate individual groups. A denial of one symptom cannot negate its whole group. Voice confirmation binds the reviewed fields and note to the proof. Typed confirmation is also required. The immutable audit keeps input method, confirmation and decision metadata without storing the note or transcript. Existing unversioned screening and voice clients retain their legacy validation and mappings. Original audits and the independent follow-up table require no rewrite.
+
+The following deterministic mappings are demonstration choices without clinical validation. A positive fever/severe pain group overrides missing fields and image scores. The combined bleeding/oozing/crusting/non-healing group also preserves priority because it cannot exclude bleeding, which may over-refer. Change or inflammation leads to clinical review. Incomplete answers flag human review while preserving higher urgency. Duration of at least one week alone leads to routine review. A complete negative set under one week retains the self-care template. No free text or model output selects a referral.
+
+OpenCV still blocks inference for failed quality. A confirmed priority skin answer can complete with a quality failure, IMAGE_RETAKE_REQUIRED and human review. The audit records SKIPPED_QUALITY_GATE for inference. Other quality failures retain terminal retake. Corrupt or unsupported uploads still return validation errors. Remove an invalid upload to submit answers alone. Keep backend and frontend deployed together for the new response variant.
+
 ## Current migration
 
 [SkinTag SigLIP v1 migration](docs/SKINTAG_MIGRATION.md) supersedes historical image-model, questionnaire, timeout and test details below. The shared form now accepts explicit Unknown and includes a review step. The deterministic triage and referral functions retain their existing rules. The new policy identifier distinguishes image metadata for immutable audit reconstruction.

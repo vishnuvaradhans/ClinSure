@@ -56,7 +56,7 @@ export default function Cases() {
       <h2>{tr(humanize(c.referral_level))}</h2>
       {tr(c.human_review_required && <span className="review-pill">{tr("Human review required")}</span>)}
       <p>{tr("Follow-up:")} <b>{tr(humanize(c.follow_up.follow_up_status))}</b></p>
-      <small>{tr("Case")} {c.case_id}<br />{tr(new Date(c.created_at).toLocaleString())}</small>
+      <small>{tr(new Date(c.created_at).toLocaleString())}</small>
       <span className="case-open">{tr("View follow-up \u2192")}</span>
     </a>))}</div>{tr(data.items.length === 0 && <p>{tr("No cases match these filters.")}</p>)}
     <div className="form-actions"><button className="secondary-button" disabled={offset === 0} onClick={() => setOffset(n => Math.max(0, n - 12))}>{tr("Previous")}</button><button className="secondary-button" disabled={offset + data.items.length >= data.total} onClick={() => setOffset(n => n + 12)}>{tr("Next")}</button></div></>)}

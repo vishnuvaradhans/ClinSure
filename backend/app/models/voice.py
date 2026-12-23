@@ -36,5 +36,6 @@ class Transcription(VoiceModel):
         return self
 
 class ExtractionRequest(VoiceModel):
+    questionnaire: Literal["skin-v1"] | None = None
     session_id: str = Field(min_length=20, max_length=128)
     transcript: str = Field(min_length=1, max_length=4000)

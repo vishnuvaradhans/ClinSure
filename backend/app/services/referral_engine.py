@@ -19,15 +19,19 @@ ROUTINE_WITH_REVIEW_MESSAGE = "A routine medical review is recommended. The avai
 
 def decide_referral(questionnaire: TriageDecision, quality: ImageQualityResult | None,
                     model: ImageModelResult | None, uncertainty: UncertaintyResult,
-                    contradiction: ContradictionResult) -> ReferralDecision:
-    if quality is not None and not quality.usable:
-        # Retake is terminal, not a lower-urgency final referral.
+                    contradiction: ContradictionResult, *, urgent_retake=False) -> ReferralDecision:
+    if quality is not None and not quality.usable and not (
+        urgent_retake and questionnaire.referral_level == ReferralLevel.PRIORITY_REVIEW and model is None
+    ):
+        # Only confirmed urgent skin screening can complete without a usable photo.
         raise ValueError("Rejected image must return a retake before referral evaluation")
     image_requested = quality is not None
     triggers = ["INCOMPLETE_QUESTIONNAIRE"] if questionnaire.human_review_required or questionnaire.referral_level == ReferralLevel.HUMAN_REVIEW else []
     safety_codes = []
     if image_requested:
         # Guard against inconsistent upstream assessments as well as normal failures.
+        if urgent_retake:
+            triggers.append("IMAGE_RETAKE_REQUIRED")
         if model is None:
             triggers.append("MODEL_OUTPUT_MISSING")
         elif not model.inference_success:

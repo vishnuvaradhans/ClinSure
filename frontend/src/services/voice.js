@@ -1,3 +1,4 @@
+import {validCandidate} from "./questionnaire.js";
 import { request } from "./api.js";
 
 export const getVoiceConfig = () => request("/api/voice/config");
@@ -17,14 +18,9 @@ export async function transcribeAudio(blob, language) {
   }
   return result;
 }
-import {questions} from "./questionnaire.js";
-const symptomKeys = questions.map(([key]) => key);
 export async function extractSymptoms(session_id, transcript) {
-  const result = await post("extract", {session_id, transcript});
-  const candidate = result?.candidate;
-  if (!candidate || Object.keys(candidate).length !== symptomKeys.length + 1 || !Object.hasOwn(candidate,"duration_days") ||
-      !(candidate.duration_days === null || (Number.isSafeInteger(candidate.duration_days) && candidate.duration_days >= 0 && candidate.duration_days <= 36500)) ||
-      symptomKeys.some(key => !Object.hasOwn(candidate,key) || !(candidate[key] === null || typeof candidate[key] === "boolean"))) {
+  const result = await post("extract", {session_id, transcript, questionnaire:"skin-v1"});
+  if (!validCandidate(result?.candidate)) {
     throw new Error("The extracted answers could not be validated. Edit the transcript and retry, or use the questionnaire.");
   }
   return result;

@@ -50,6 +50,8 @@ def confirm(token, questionnaire):
         session = _get(token)
         if "candidate" not in session: raise HTTPException(409, detail={"code": "VOICE_REVIEW_REQUIRED"})
         values = questionnaire.symptoms.model_dump()
+        if not session["candidate"].keys() <= values.keys():
+            raise HTTPException(409, detail={"code": "VOICE_REVIEW_REQUIRED"})
         session["metadata"] = session["metadata"].model_copy(update={"confirmed": True,
             "symptoms_corrected": any(values[k] != v for k,v in session["candidate"].items())})
         proof = secrets.token_urlsafe(32)
@@ -60,7 +62,7 @@ def confirm(token, questionnaire):
 def verify(request):
     if request.input_method == "TYPED":
         if request.voice_token is not None: raise HTTPException(422, detail="Unexpected voice confirmation token.")
-        return InputMetadata()
+        return InputMetadata(confirmed=getattr(request, "confirmed", False))
     with _LOCK:
         token, _, proof = (request.voice_token or "").partition(".")
         session = _get(token)

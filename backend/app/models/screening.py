@@ -4,7 +4,7 @@ from uuid import UUID
 from typing import Literal
 
 from app.models.symptoms import SymptomFlags
-from pydantic import BaseModel, ConfigDict, Field, StrictBool
+from pydantic import field_validator, BaseModel, ConfigDict, Field, StrictBool
 from app.models.voice import InputMetadata
 from app.models.image_quality import ImageQualityResult
 from app.models.image_model import ImageModelResult
@@ -41,6 +41,35 @@ class ScreeningRequest(ContractModel):
     age: int | None = Field(default=None, ge=0, le=120, strict=True)
     age_range: AgeRange | None = None
     symptoms: Symptoms
+    input_method: Literal["TYPED", "VOICE"] = "TYPED"
+    voice_token: str | None = Field(default=None, max_length=256)
+
+
+class SkinAnswers(ContractModel):
+    body_area: Literal["face", "trunk", "arms", "legs", "other"] | None = None
+    duration: Literal["under_week", "weeks", "months", "over_three"] | None = None
+    changed: StrictBool | None = None
+    bleeding_or_nonhealing: StrictBool | None = None
+    inflammation: StrictBool | None = None
+    fever_or_severe_pain: StrictBool | None = None
+
+
+class SkinSymptoms(SkinAnswers):
+    note: str | None = Field(None, max_length=500)
+
+
+class SkinRequest(ContractModel):
+    questionnaire: Literal["skin-v1"]
+    confirmed: StrictBool
+    symptoms: SkinSymptoms
+
+    @field_validator("confirmed")
+    @classmethod
+    def require_confirmation(cls, value):
+        if not value:
+            raise ValueError("Confirm the reviewed skin answers")
+        return value
+
     input_method: Literal["TYPED", "VOICE"] = "TYPED"
     voice_token: str | None = Field(default=None, max_length=256)
 

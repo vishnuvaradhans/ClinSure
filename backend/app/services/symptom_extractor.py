@@ -82,3 +82,41 @@ def extract(transcript):
     values["duration_days"] = durations[0] if durations and len(set(durations)) == 1 and durations[0] <= 36500 else None
     # Duration clauses attached to a symptom are intentionally left for human correction.
     return Candidate.model_validate(values)
+
+
+# Match explicit isolated statements. Negating one member never negates a group.
+def extract_skin(transcript):
+    from app.models.screening import SkinAnswers
+    if os.getenv("SYMPTOM_EXTRACTION_MODE", "rules") != "rules":
+        raise ValueError("EXTRACTION_UNAVAILABLE")
+    clauses = [c.strip() for c in re.split(r"[.;!\n।]", unicodedata.normalize("NFC", transcript).lower())]
+    groups = {
+        "changed": ("changed|changed in size|changed in shape|changed in colou?r|grown|மாற்றம்|बदलाव", "no change"),
+        "bleeding_or_nonhealing": ("bleeding|oozing|crusting|not healing|khoon|இரத்தப்போக்கு|ரத்தப்போக்கு|खून", "no bleeding, oozing, crusting or non-healing"),
+        "inflammation": ("spreading redness|spreading swelling|warmth|pus|சீழ்|मवाद", "no spreading redness, swelling, warmth or pus"),
+        "fever_or_severe_pain": ("fever|severe pain|bukhar|tez dard|காய்ச்சல்|கடும் வலி|kaichal|बुखार|तेज दर्द", "no fever or severe pain"),
+    }
+    data = {}
+    for key, (words, negative) in groups.items():
+        mentions = []
+        for c in clauses:
+            if c == negative:
+                mentions.append(False)
+            elif re.fullmatch(rf"(?:(?:i have|i have a|it is|it has|the spot has|there is|mujhe|मुझे|எனக்கு|enakku) )?(?:{words})(?: (?:hai|है|இருக்கு|irukku))?", c):
+                mentions.append(True)
+            elif re.search(rf"(?<!\w)(?:{words})(?!\w)", c):
+                mentions.append(None)
+        data[key] = mentions[0] if mentions and len(set(mentions)) == 1 else None
+    areas = dict(face="face|scalp|முகம்|चेहरा", trunk="trunk|back|முதுகு|पीठ",
+                 arms="arm|arms|hands?|கை|हाथ", legs="leg|legs|feet|foot|கால்|पैर", other="other")
+    found = {key for key, words in areas.items() for c in clauses
+             if re.fullmatch(rf"(?:on my |on the |my )?(?:{words})", c)}
+    data["body_area"] = found.pop() if len(found) == 1 else None
+    days = extract(transcript).duration_days
+    durations = {"less than a week":"under_week", "one to four weeks":"weeks",
+                 "one to three months":"months", "over three months":"over_three"}
+    ranges = {durations[c] for c in clauses if c in durations}
+    if days is not None:
+        ranges.add("under_week" if days < 7 else "weeks" if days <= 28 else "months" if days <= 90 else "over_three")
+    data["duration"] = ranges.pop() if len(ranges) == 1 else None
+    return SkinAnswers(**data)

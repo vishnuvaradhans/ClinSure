@@ -6,20 +6,26 @@ from python_multipart.exceptions import MultipartParseError
 from starlette.datastructures import UploadFile
 
 from app.config.image_quality import ALLOWED_CONTENT_TYPES, MAX_QUESTIONNAIRE_BYTES, MAX_UPLOAD_BYTES
-from app.models.screening import ScreeningRequest
+from app.models.screening import ScreeningRequest, SkinRequest
+import json
 
 
-def validate_questionnaire(data: str | bytes) -> ScreeningRequest:
+def validate_questionnaire(data: str | bytes) -> ScreeningRequest | SkinRequest:
     if len(data.encode("utf-8") if isinstance(data, str) else data) > MAX_QUESTIONNAIRE_BYTES:
         raise HTTPException(413, detail={"code": "REQUEST_TOO_LARGE", "message": "Questionnaire data is too large."})
     try:
-        return ScreeningRequest.model_validate_json(data)
+        try:
+            body = json.loads(data)
+        except (ValueError, UnicodeError, RecursionError):
+            body = None
+        schema = SkinRequest if isinstance(body, dict) and "questionnaire" in body else ScreeningRequest
+        return schema.model_validate_json(data)
     except ValidationError as exc:
         errors = [{**error, "loc": ("body", *error["loc"])} for error in exc.errors(include_input=False, include_context=False)]
         raise RequestValidationError(errors) from None
 
 
-async def parse_screening(request: Request) -> tuple[ScreeningRequest, bytes | None, str | None]:
+async def parse_screening(request: Request) -> tuple[ScreeningRequest | SkinRequest, bytes | None, str | None]:
     media_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
     if media_type == "application/json":
         return validate_questionnaire(await request.body()), None, None
@@ -49,6 +55,8 @@ async def parse_screening(request: Request) -> tuple[ScreeningRequest, bytes | N
 def screening_request_schema() -> dict:
     """Inline Pydantic references for the dual-content-type OpenAPI request body."""
     schema = ScreeningRequest.model_json_schema()
+    skin = SkinRequest.model_json_schema()
+    definitions_skin = skin.pop("$defs")
     definitions = schema.pop("$defs", {})
 
     def inline(value):
@@ -60,4 +68,6 @@ def screening_request_schema() -> dict:
             return [inline(item) for item in value]
         return value
 
-    return inline(schema)
+    legacy = inline(schema)
+    definitions = definitions_skin
+    return {"type":"object", "properties":{"symptoms":{"type":"object"}}, "oneOf":[legacy, inline(skin)]}

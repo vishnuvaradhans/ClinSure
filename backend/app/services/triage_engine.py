@@ -6,7 +6,7 @@ Thresholds and signal groupings demonstrate software behavior, not clinical vali
 """
 from dataclasses import dataclass
 
-from app.models.screening import ReferralLevel, ScreeningRequest
+from app.models.screening import ReferralLevel, ScreeningRequest, SkinRequest, SkinAnswers
 
 
 SIGNAL_CODES = {
@@ -42,7 +42,39 @@ class TriageDecision:
     human_review_required: bool
 
 
-def triage(request: ScreeningRequest) -> TriageDecision:
+SKIN_CODES = {
+    "changed": "SPOT_CHANGED",
+    "bleeding_or_nonhealing": "BLEEDING_OR_NONHEALING",
+    "inflammation": "SPREADING_OR_INFLAMED",
+    "fever_or_severe_pain": "FEVER_OR_SEVERE_PAIN",
+}
+
+
+def skin_triage(s: SkinAnswers) -> TriageDecision:
+    reasons = [code for field, code in SKIN_CODES.items() if getattr(s, field) is True]
+    missing = any(getattr(s, key) is None for key in SkinAnswers.model_fields)
+    if s.duration in {"weeks", "months", "over_three"}:
+        reasons.append("PERSISTENT_SYMPTOMS")
+    if missing:
+        reasons.append("INCOMPLETE_QUESTIONNAIRE")
+    # The grouped answer cannot exclude bleeding. Preserve the former priority floor.
+    if s.fever_or_severe_pain or s.bleeding_or_nonhealing:
+        level = ReferralLevel.PRIORITY_REVIEW
+    elif s.changed or s.inflammation:
+        level = ReferralLevel.CLINICAL_REVIEW
+    elif missing:
+        level = ReferralLevel.HUMAN_REVIEW
+    elif reasons:
+        level = ReferralLevel.ROUTINE_REVIEW
+    else:
+        level = ReferralLevel.SELF_CARE
+        reasons.append("NO_RULE_TRIGGERS")
+    return TriageDecision(level, tuple(reasons), MESSAGES[level], missing)
+
+
+def triage(request: ScreeningRequest | SkinRequest) -> TriageDecision:
+    if isinstance(request, SkinRequest):
+        return skin_triage(request.symptoms)
     symptoms = request.symptoms
     reasons = [code for field, code in SIGNAL_CODES.items() if getattr(symptoms, field) is True]
     incomplete = any(getattr(symptoms, field) is None for field in SIGNAL_CODES)

@@ -1,23 +1,24 @@
-export const questions = [["pain", "Is the affected area painful?"], ["worsening_pain", "Is the pain getting worse?"], ["swelling", "Is there swelling?"], ["redness", "Is there redness?"], ["spreading_redness", "Is the redness spreading?"], ["fever", "Do you have a fever?"], ["bleeding", "Is there bleeding?"], ["discharge", "Is there fluid or pus coming from the area?"], ["numbness", "Is there numbness or a loss of feeling?"], ["recent_injury", "Was there a recent injury?"], ["worsening_over_time", "Are the symptoms getting worse overall?"]];
+const flags = [[true,"Yes"],[false,"No"],[null,"Not sure"]];
+export const questions = [
+  ["body_area","Where is the spot?",[["face","Face / Scalp"],["trunk","Trunk / Back"],["arms","Arms / Hands"],["legs","Legs / Feet"],["other","Other"]]],
+  ["duration","How long has it been there?",[["under_week","< 1 week"],["weeks","1–4 weeks"],["months","1–3 months"],["over_three","> 3 months"]]],
+  ["changed","Has it changed in size, shape or color?",flags],
+  ["bleeding_or_nonhealing","Is it bleeding, oozing, crusting or not healing?",flags],
+  ["inflammation","Is there spreading redness or swelling, warmth or pus?",flags],
+  ["fever_or_severe_pain","Do you have fever or severe pain with this spot?",flags],
+];
 
-export function branches(answers) {
-  return {
-    severity: answers.pain === true || answers.worsening_pain === true,
-    detail: ["bleeding","numbness","recent_injury","worsening_over_time","spreading_redness","worsening_pain"]
-      .some(key => answers[key] === true)
-  };
+export function normalize(answers, note = "") {
+  const symptoms = Object.fromEntries(questions.map(([key,,choices]) => {
+    const value = answers[key] ?? null;
+    if (value !== null && !choices.some(([v]) => v === value)) throw new Error("Invalid answer");
+    return [key,value];
+  }));
+  return {...symptoms, note:note.trim() || null};
 }
 
-export function normalize(form) {
-  const flags = Object.fromEntries(questions.map(([key]) => [key, form.answers[key] ?? null]));
-  const visible = branches(flags);
-  const selection = value => value === "yes" ? true : value === "no" ? false : null;
-  return {
-    description: form.description.trim(), duration_days: Number(form.duration_days), ...flags,
-    body_area: form.body_area?.trim() || null, onset: form.onset?.trim() || null,
-    pain_severity: visible.severity ? form.pain_severity || null : null,
-    previous_episode: selection(form.previous_episode), prior_care: selection(form.prior_care),
-    additional_concerns: form.additional_concerns?.trim() || null,
-    follow_up_detail: visible.detail ? form.follow_up_detail?.trim() || null : null
-  };
+export function validCandidate(candidate) {
+  return candidate && Object.keys(candidate).length === questions.length &&
+    questions.every(([key,,choices]) => Object.hasOwn(candidate,key) &&
+      (candidate[key] === null || choices.some(([v]) => v === candidate[key])));
 }

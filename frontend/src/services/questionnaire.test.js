@@ -1,22 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {normalize, questions, branches} from "./questionnaire.js";
+import {normalize,validCandidate} from "./questionnaire.js";
 
-test("missing and unknown answers stay null while explicit no survives", () => {
-  const form = {description:"demo", duration_days:"1",answers:{fever:null,pain:false}};
-  const data = normalize(form);
-  assert.equal(data.pain,false);
-  assert.equal(data.fever,null);
-  assert.equal(data.bleeding,null);
-  assert.ok(questions.every(([key]) => Object.hasOwn(data,key)));
+test("partial intake preserves null and excludes retired fields",()=>{
+  const data=normalize({body_area:"arms",changed:false,fever_or_severe_pain:null,numbness:true}," bite ");
+  assert.deepEqual(data,{body_area:"arms",duration:null,changed:false,bleeding_or_nonhealing:null,
+    inflammation:null,fever_or_severe_pain:null,note:"bite"});
+  assert.throws(()=>normalize({changed:"false"}));
 });
-test("branches discard stale details and never hide baseline flags", () => {
-  const form = {description:"demo", duration_days:"0",answers:{pain:true,bleeding:true},
-    pain_severity:"severe",follow_up_detail:"demo change"};
-  assert.equal(normalize(form).pain_severity,"severe");
-  assert.ok(branches(form.answers).detail);
-  form.answers = {};
-  assert.equal(normalize(form).pain_severity,null);
-  assert.equal(normalize(form).follow_up_detail,null);
-  assert.equal(normalize(form).worsening_pain,null);
+test("skin voice candidate and tap answers normalize identically",()=>{
+  const input={body_area:"face",duration:"weeks",changed:true,bleeding_or_nonhealing:false,
+    inflammation:null,fever_or_severe_pain:true};
+  assert.ok(validCandidate(input));
+  assert.deepEqual(normalize(input),{...input,note:null});
+  assert.ok(!validCandidate({...input,duration:"12"}));
+  assert.ok(!validCandidate({...input,patient_id:"x"}));
 });

@@ -59,3 +59,27 @@
 @media(max-width:900px){.patient-hero{gap:32px;}.patient-app .case-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.how-it-works ol{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:600px){.patient-hero{grid-template-columns:1fr;padding:32px 0;gap:24px;}.care-summary{padding:16px 0;border-left:0;border-top:1px solid var(--ui-border);}.patient-nav{gap:8px 20px;padding:12px 0;font-size:14px;}.patient-app .site-header{padding:12px 5%;min-height:76px;}.patient-app .brand{font-size:21px;gap:4px;}.patient-app .brand-symbol{width:32px;height:32px;}.patient-app .theme-toggle{padding:8px;min-width:44px;}.patient-app .theme-toggle span{display:none;}.language-selector select{max-width:112px;padding:8px;font-size:14px;}.patient-app .questionnaire-form{padding:20px 14px;}.patient-app .case-card-grid{grid-template-columns:1fr;}.patient-app .answer-options{flex-wrap:wrap;}.patient-app .hero-actions a{width:100%;}.patient-app .screening-progress{grid-template-columns:repeat(2,minmax(0,1fr));}.patient-app .follow-up-form{padding:20px 14px;}.patient-app .case-fields input,.patient-app .case-fields select,.patient-app .case-fields textarea{width:100%;min-width:0;}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;}*,*::before,*::after{transition:none!important;animation:none!important;}}
+
+.skin-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; margin:24px 0; }
+.skin-grid .skin-question { min-width:0; margin:0; padding:0; border:0; }
+.skin-question legend { font-size:1rem; font-weight:600; padding:0; line-height:1.5; }
+.skin-question legend span { color:var(--ui-accent); margin-right:6px; }
+.skin-pills,.header-tools { display:flex; flex-wrap:wrap; gap:8px; }
+.skin-pills { margin-top:12px; }
+.skin-pills label { position:relative; cursor:pointer; }
+.skin-pills input { position:absolute; opacity:0; width:1px; height:1px; }
+.skin-pills span { display:inline-flex; align-items:center; min-height:44px; padding:6px 16px; border:1px solid var(--ui-border); border-radius:30px; color:var(--ui-ink); background:var(--ui-surface); }
+.skin-pills input:checked + span { color:var(--ui-surface); background:var(--ui-accent); font-weight:600; }
+.skin-pills input:checked + span::before { content:"✓ "; margin-right:6px; }
+.skin-pills input:focus-visible + span { outline:3px solid var(--ui-focus); outline-offset:3px; }
+.skin-note textarea { display:block; width:100%; margin-top:8px; }
+.skin-notes summary,.skin-note summary { cursor:pointer; padding:10px 0; font-weight:600; color:var(--ui-accent); }
+.skin-notes { position:relative; font-size:14px; }
+.skin-notes div { position:absolute; right:0; z-index:12; background:var(--ui-surface); color:var(--ui-ink); padding:0 20px; width:min(380px,88vw); max-height:55vh; overflow:auto; border:1px solid var(--ui-border); border-radius:var(--ui-radius); }
+.patient-app .patient-footer { text-align:center; padding-block:16px; }
+@media(max-width:850px) {
+ .skin-grid { grid-template-columns:1fr; }
+ .skin-notes { flex-basis:100%; order:3; }
+ .skin-notes div { position:static; width:100%; }
+ .header-tools:has(.skin-notes) { width:100%; }
+}

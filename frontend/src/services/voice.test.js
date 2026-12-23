@@ -98,16 +98,16 @@ test("mock and disabled TTS do not silently produce real speech",()=>{
   assert.equal(fixture.calls.length,0);assert.ok(states.includes("mock"));assert.match(errors[0],/unavailable/);
 });
 
-function validCandidate(){return {duration_days:null,pain:null,worsening_pain:null,swelling:null,redness:null,spreading_redness:null,fever:false,bleeding:null,discharge:null,numbness:null,recent_injury:null,worsening_over_time:null};}
+function validCandidate(){return {body_area:null,duration:null,changed:null,bleeding_or_nonhealing:null,inflammation:null,fever_or_severe_pain:false};}
 test("malformed or incomplete extraction responses cannot prefill the questionnaire",async()=>{
   const previous=globalThis.fetch;
   try{
-    for(const candidate of [{},{...validCandidate(),fever:"false"},{...validCandidate(),diagnosis:"unsupported"},{...validCandidate(),duration_days:true}]){
+    for(const candidate of [{},{...validCandidate(),changed:"false"},{...validCandidate(),diagnosis:"unsupported"},{...validCandidate(),duration:true}]){
       globalThis.fetch=async()=>new Response(JSON.stringify({candidate}),{status:200});
       await assert.rejects(extractSymptoms("session","text"),/could not be validated/);
     }
     globalThis.fetch=async()=>new Response(JSON.stringify({candidate:validCandidate()}),{status:200});
-    assert.equal((await extractSymptoms("session","text")).candidate.pain,null);
+    assert.equal((await extractSymptoms("session","text")).candidate.changed,null);
   }finally{globalThis.fetch=previous;}
 });
 

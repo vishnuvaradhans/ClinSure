@@ -1,6 +1,6 @@
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { getHealth, submitScreening } from "./api.js";
+import { getHealth, submitScreening, validateScreeningResult } from "./api.js";
 
 function safetyFields(level, image = false, review = false) {
   return {
@@ -295,4 +295,15 @@ test("priority referral with human review is accepted without client reinterpret
 test("a retake cannot carry completed safety metadata", async () => {
   globalThis.fetch = async () => Response.json({...retakeResult,safety:completedImage.safety});
   await assert.rejects(submitScreening({}),/Unexpected screening response/);
+});
+
+test("urgent skin referral survives a rejected photo only with explicit review and no inference",()=>{
+  const result = {...safetyFields("PRIORITY_REVIEW",true,true),status:"completed",
+    referral_level:"PRIORITY_REVIEW",reason_codes:["FEVER_OR_SEVERE_PAIN","IMAGE_RETAKE_REQUIRED"],
+    message:"Prompt medical evaluation is recommended.",image_quality:{usable:false,issues:["IMAGE_TOO_DARK"]},
+    model_outputs:null,model_confidence:null};
+  assert.equal(validateScreeningResult(result,true),result);
+  for(const change of [{reason_codes:[]},{human_review_required:false},{model_outputs:{}},{referral_level:"SELF_CARE"}]){
+    assert.throws(()=>validateScreeningResult({...result,...change},true));
+  }
 });

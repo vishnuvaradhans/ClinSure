@@ -154,7 +154,11 @@ export function validateScreeningResult(result, image = false) {
       "HUMAN_REVIEW",
     ].includes(result.referral_level) &&
     (quality == null ||
-      (validQuality && quality.usable && quality.issues.length === 0));
+      (validQuality && quality.usable && quality.issues.length === 0) ||
+      (validQuality && !quality.usable && quality.issues.length > 0 &&
+       result.referral_level === "PRIORITY_REVIEW" && result.human_review_required === true &&
+       result.reason_codes?.includes("IMAGE_RETAKE_REQUIRED") && result.model_outputs === null &&
+       result.safety?.questionnaire_referral_level === "PRIORITY_REVIEW"));
   const retake =
     result?.status === "image_retake_required" &&
     result.referral_level === null &&

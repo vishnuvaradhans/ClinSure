@@ -32,7 +32,7 @@ def build_audit(result: ScreeningResult) -> AuditRecord:
     if not retake and (s is None or u is None or c is None):
         raise ValueError("Completed safety assessment missing")
     quality = "NOT_REQUESTED" if q is None else "PASSED" if q.usable else "FAILED"
-    model = "SKIPPED_QUALITY_GATE" if retake else "NOT_REQUESTED" if q is None else "MISSING" if m is None else "MOCK" if m.is_mock else "SUCCESS" if m.inference_success else "FAILED"
+    model = "SKIPPED_QUALITY_GATE" if q is not None and not q.usable else "NOT_REQUESTED" if q is None else "MISSING" if m is None else "MOCK" if m.is_mock else "SUCCESS" if m.inference_success else "FAILED"
     uncertainty = "SKIPPED_QUALITY_GATE" if retake else "NOT_APPLICABLE" if not u.assessed else "UNCERTAIN" if u.uncertain else "NO_FLAGS"
     comparison = c.status if c else "SKIPPED_QUALITY_GATE"
     sources = {

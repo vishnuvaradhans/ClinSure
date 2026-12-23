@@ -13,6 +13,10 @@ const titles = {
   HUMAN_REVIEW: "Human Review Required"
 };
 const reasons = {
+  SPOT_CHANGED: "Change in size, shape or color",
+  BLEEDING_OR_NONHEALING: "Bleeding, oozing, crusting or not healing",
+  SPREADING_OR_INFLAMED: "Spreading redness or swelling, warmth or pus",
+  FEVER_OR_SEVERE_PAIN: "Fever or severe pain",
   PAIN_PRESENT: "Pain reported",
   WORSENING_PAIN: "Pain is getting worse",
   SWELLING_PRESENT: "Swelling reported",
@@ -60,12 +64,10 @@ export default function ScreeningResult({
     {tr(!retake && result.image_quality?.usable && <div className="image-signal-notice">
       {tr(result.model_outputs?.is_mock && <strong className="demo-badge">{tr("FAKE DEMO DATA \xB7 No pretrained model ran")}</strong>)}
       <p>{tr(result.model_outputs?.inference_success ? "An image signal was returned, but its suitability could not be verified." : "Image analysis was unavailable. A failed analysis is not evidence of safety.")}</p>
-      <p>{tr("AI output is an internal screening signal and is not a medical diagnosis.")}</p>
     </div>)}
     {tr(!retake && <><h3>{tr("Questionnaire findings")}</h3><ul>{tr((result.safety?.questionnaire_reason_codes || result.reason_codes).map(code => <li key={code}>{tr(reasons[code] || code.replaceAll("_", " "))}</li>))}</ul></>)}
     {tr(retake && <p className="retake-note">{tr("No referral was generated for this submission.")} {tr(readOnly ? "The original workflow stopped at the quality gate. Start a new screening for another submission." : "Your answers are kept so you can replace the image, or remove it and submit the questionnaire alone.")}</p>)}
-    {tr(!retake && <SafetyDetails result={result}>{tr(result.image_quality?.usable && <AIAnalysis model={result.model_outputs} />)}</SafetyDetails>)}
-    <p className="result-safety">{tr("No result rules out a serious problem. Seek professional advice for health concerns.")}</p>
+    {tr(readOnly && !retake && <SafetyDetails result={result}>{tr(result.image_quality?.usable && <AIAnalysis model={result.model_outputs} />)}</SafetyDetails>)}
     <p className="result-meta">{tr("Case ID:")} {result.case_id}<br />{tr("Created:")} {new Date(result.created_at).toLocaleString(i18n.resolvedLanguage)}</p>
     <div className="storage-notice" role="status">{tr(result.persistence === "saved" ? <>{tr("Saved locally.")}{tr(!readOnly && <a href={`#/cases/${result.case_id}`}>{tr("View follow-up \u2192")}</a>)}</> : result.persistence === "unavailable" ? "The referral is available, but the demo database could not save this case. It will not appear in the tracker. The decision above is unchanged." : "This result has no confirmed persistence status.")}</div>
     {tr(!readOnly && <div className="form-actions"><button type="button" className="submit-button" onClick={onEdit}>{tr(retake ? "Replace image / edit answers" : "Edit answers")}</button><button type="button" className="secondary-button" onClick={onReset}>{tr("Start a new case")}</button></div>)}
